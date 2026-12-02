@@ -1,0 +1,36 @@
+{
+	"name": "ouro-monorepo",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"app:dev": "turbo run dev --filter=@modrinth/app",
+		"app:build": "turbo run build --filter=@modrinth/app",
+		"lint": "turbo run lint --continue",
+		"test": "turbo run test --continue",
+		"fix": "turbo run fix format --continue",
+		"i18n:coverage": "node scripts/run.mjs coverage-i18n --write packages/ui/src/layouts/wrapped/settings/language-settings/language-settings-coverage.generated.ts --quiet",
+		"scripts": "node scripts/run.mjs"
+	},
+	"devDependencies": {
+		"@clack/prompts": "^1.0.0",
+		"@crowdin/crowdin-api-client": "^1.55.2",
+		"@formatjs/icu-messageformat-parser": "^2.11.4",
+		"@modrinth/tooling-config": "workspace:*",
+		"@tailwindcss/container-queries": "^0.1.1",
+		"@types/node": "^24",
+		"@typescript-eslint/typescript-estree": "^8.64.0",
+		"@vue/compiler-dom": "^3.5.43",
+		"@vue/compiler-sfc": "^3.5.43",
+		"chalk": "^5.6.2",
+		"keep-a-changelog": "^3.0.2",
+		"prettier": "^3.3.2",
+		"turbo": "^2.11.5",
+		"vue": "^3.5.43",
+		"yaml": "^2.8.2"
+	},
+	"packageManager": "pnpm@12.11.2",
+	"engines": {
+		"node": ">=24.15.0"
+	},
+	"prettier": "@modrinth/tooling-config/prettier.config.cjs"
+}
