@@ -19,7 +19,7 @@ Verified: Microsoft sign-in, plus launching vanilla and Fabric instances (tested
 - [ ] Delete the dead analytics code + both analytics crates (currently disabled, not deleted)
 - [ ] Register Ouro's own Azure app for Microsoft login (currently uses Microsoft's launcher client ID `00000000402b5328`)
 - [ ] Point support links (ErrorModal, auth error help) to Ouro's Discord/site instead of support.modrinth.com
-- [ ] Add Ouro contact info to the user agent once the GitHub repo exists
+- [x] Add Ouro contact info to the user agent (GitHub repo URL)
 - [ ] Rename internal package names (`@modrinth/app`, `theseus_gui`, …) to Ouro names
 - [ ] Higher-res logo (1024×1024 or SVG) for sharper large icons
 - [ ] Remove leftover hidden code for Hosting, shared instances, friends, Intercom

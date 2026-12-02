@@ -43,7 +43,7 @@ pub fn launcher_user_agent() -> String {
         concat!("ouro-launcher/", env!("CARGO_PKG_VERSION"),);
 
     format!(
-        "{} ({})",
+        "{} ({}; +https://github.com/SkyNexusGH/ouro)",
         LAUNCHER_BASE_USER_AGENT,
         std::env::consts::OS
     )
