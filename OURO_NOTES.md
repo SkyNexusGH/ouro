@@ -23,7 +23,7 @@ Verified: Microsoft sign-in, plus launching vanilla and Fabric instances (tested
 - [ ] Rename internal package names (`@modrinth/app`, `theseus_gui`, …) to Ouro names
 - [ ] Higher-res logo (1024×1024 or SVG) for sharper large icons
 - [ ] Remove leftover hidden code for Hosting, shared instances, friends, Intercom
-- [ ] `CREDITS.md` crediting Modrinth (Rinth, Inc.) and Polyfrost
+- [x] `CREDITS.md` crediting Modrinth (Rinth, Inc.) and Polyfrost
 
 ## Known quirks
 - Skin preview logs "Couldn't load texture steve.png" when no Minecraft account is signed in (cosmetic; look into during skins work)
