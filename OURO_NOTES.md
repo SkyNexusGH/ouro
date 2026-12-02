@@ -12,7 +12,7 @@ Done in this repo (trimmed from modrinth/code @ 7824492):
 - Branding: icons from `branding/ouro-logo.png`, OuroLogo in title bar + bouncy splash, Modrinth logo/mascot/illustrations replaced, "Modrinth App" text → "Ouro"
 - Default theme OLED with lime brand colors; bouncy button presses
 
-Not yet verified: launching vanilla + Fabric with a signed-in Microsoft account.
+Verified: Microsoft sign-in, plus launching vanilla and Fabric instances (tested by FiveNova).
 
 ## Must fix before public release
 - [ ] **License gap:** these Modrinth crates have no license file/field: `ariadne`, `path-util`, `serde-binhum`, `minecraft-meta-manifest`, `modrinth-content-management`, `modrinth-skin-rendering`, `modrinth-app-analytics-sdk`, `modrinth-app-analytics-types`. Ask Modrinth to clarify, or replace them.
