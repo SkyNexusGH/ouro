@@ -1,0 +1,28 @@
+//! Tauri commands for installing mods from GitHub releases.
+use crate::api::Result;
+use theseus::github_releases::{self, GhRepoReleases};
+
+pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("github")
+        .invoke_handler(tauri::generate_handler![
+            github_get_releases,
+            github_install_asset,
+        ])
+        .build()
+}
+
+/// invoke('plugin:github|github_get_releases', { repo })
+#[tauri::command]
+pub async fn github_get_releases(repo: String) -> Result<GhRepoReleases> {
+    Ok(github_releases::get_releases(&repo).await?)
+}
+
+/// invoke('plugin:github|github_install_asset', { instanceId, repo, downloadUrl })
+#[tauri::command]
+pub async fn github_install_asset(
+    instance_id: String,
+    repo: String,
+    download_url: String,
+) -> Result<String> {
+    Ok(github_releases::install_asset(&instance_id, &repo, &download_url).await?)
+}

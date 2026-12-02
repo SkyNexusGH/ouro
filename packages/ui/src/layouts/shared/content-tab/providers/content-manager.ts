@@ -56,6 +56,8 @@ export interface ContentManagerContext {
 	refresh: () => Promise<void>
 	browse: () => void
 	uploadFiles: () => void
+	/** Ouro: optional "install from GitHub releases" action. */
+	installFromGitHub?: () => void
 
 	// Bulk actions (optional — when provided, used instead of one-by-one loops)
 	bulkDeleteItems?: (items: ContentItem[]) => Promise<void>

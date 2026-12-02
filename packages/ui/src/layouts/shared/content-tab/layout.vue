@@ -7,6 +7,7 @@ import {
 	DropdownIcon,
 	FileIcon,
 	FolderOpenIcon,
+	GithubIcon,
 	LinkIcon,
 	RefreshCwIcon,
 	SearchIcon,
@@ -1093,6 +1094,16 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 									{{ formatMessage(messages.uploadFiles) }}
 								</Button>
 								<Button
+									v-if="ctx.installFromGitHub"
+									type="outlined"
+									size="lg"
+									:disabled="ctx.isBusy.value || ctx.disableAddContent?.value"
+									@click="ctx.installFromGitHub"
+								>
+									<GithubIcon class="size-5" />
+									From GitHub
+								</Button>
+								<Button
 									v-tooltip="
 										ctx.busyMessage?.value ??
 										(ctx.disableAddContent?.value ? ctx.disableAddContentTooltip : undefined)
@@ -1252,6 +1263,16 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 						>
 							<FolderOpenIcon class="size-5" />
 							{{ formatMessage(messages.uploadFiles) }}
+						</Button>
+						<Button
+							v-if="ctx.installFromGitHub"
+							type="outlined"
+							size="lg"
+							:disabled="ctx.isBusy.value || ctx.disableAddContent?.value"
+							@click="ctx.installFromGitHub"
+						>
+							<GithubIcon class="size-5" />
+							From GitHub
 						</Button>
 						<Button
 							v-tooltip="

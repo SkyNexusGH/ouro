@@ -56,7 +56,8 @@ pub(crate) use self::lifecycle::create;
 pub use self::lifecycle::{edit, remove, set_synced_option};
 pub use self::paths::{get_full_path, get_mod_full_path};
 pub use self::projects::{
-    InstallProjectWithDependenciesRequest, add_project_from_path,
+    InstallProjectWithDependenciesRequest, add_project_bytes_public,
+    add_project_from_path,
     add_project_from_version, install_project_with_dependencies,
     is_file_on_modrinth, remove_project, repair_managed_modrinth,
     set_project_locked, switch_project_version_with_dependencies,

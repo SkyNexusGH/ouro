@@ -1,8 +1,11 @@
 //! API for interacting with Theseus
 pub mod analytics;
 pub mod cache;
+pub mod curseforge;
+pub mod curseforge_modpack;
 pub mod debug_info;
 pub mod friends;
+pub mod github_releases;
 pub mod handler;
 pub mod instance;
 pub mod jre;

@@ -342,6 +342,8 @@ fn main() {
         .plugin(api::users::init())
         .plugin(api::utils::init())
         .plugin(api::cache::init())
+        .plugin(api::curseforge::init())
+        .plugin(api::github::init())
         .plugin(api::files::init())
         .plugin(api::friends::init())
         .plugin(api::worlds::init())

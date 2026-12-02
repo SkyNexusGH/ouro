@@ -226,6 +226,36 @@ pub async fn add_project_from_path(
     Ok(project_path)
 }
 
+/// Installs an already-downloaded file (e.g. from CurseForge or GitHub) into
+/// an instance as local content.
+#[tracing::instrument(skip(bytes))]
+pub async fn add_project_bytes_public(
+    instance_id: &str,
+    file_name: &str,
+    bytes: bytes::Bytes,
+    sha1: Option<&str>,
+    project_type: Option<ProjectType>,
+) -> crate::Result<String> {
+    let state = State::get().await?;
+    ensure_instance_content_unlocked(instance_id, &state).await?;
+    let project_path = crate::state::instances::commands::add_project_bytes(
+        instance_id,
+        file_name,
+        bytes,
+        sha1,
+        project_type,
+        ContentSourceKind::Local,
+        None,
+        None,
+        &state,
+    )
+    .await?;
+    super::synced_packs::sync_new_pack(instance_id, &project_path).await;
+    emit_instance(instance_id, InstancePayloadType::Edited).await?;
+
+    Ok(project_path)
+}
+
 #[tracing::instrument]
 pub async fn is_file_on_modrinth(path: &Path) -> crate::Result<bool> {
     let state = State::get().await?;

@@ -48,9 +48,11 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { LocationQuery } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 
+import CurseForgeBrowse from '@/components/ui/curseforge/CurseForgeBrowse.vue'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { get_project, get_search_results_v3, get_version_many } from '@/helpers/cache.js'
+import { cfClassForProjectType } from '@/helpers/curseforge'
 import {
 	get_installed_project_ids as getInstalledProjectIds,
 	getInstanceIconUrl,
@@ -672,6 +674,31 @@ const messages = defineMessages({
 })
 
 const projectType = ref<ProjectType>(route.params.projectType as ProjectType)
+
+// Ouro: content source switch (Modrinth / CurseForge)
+type ContentSource = 'modrinth' | 'curseforge'
+const SOURCE_STORAGE_KEY = 'ouro-browse-source'
+function readStoredSource(): ContentSource {
+	try {
+		return localStorage.getItem(SOURCE_STORAGE_KEY) === 'curseforge' ? 'curseforge' : 'modrinth'
+	} catch {
+		return 'modrinth'
+	}
+}
+const contentSource = ref<ContentSource>(readStoredSource())
+watch(contentSource, (value) => {
+	try {
+		localStorage.setItem(SOURCE_STORAGE_KEY, value)
+	} catch {
+		// storage unavailable; the choice just won't be remembered
+	}
+})
+const curseforgeSupported = computed(
+	() => !isServerContext.value && cfClassForProjectType(String(projectType.value)) !== null,
+)
+const showCurseForge = computed(
+	() => curseforgeSupported.value && contentSource.value === 'curseforge',
+)
 
 function resetInstanceContext() {
 	debugLog('instance context removed, resetting')
@@ -1489,7 +1516,31 @@ provideBrowseManager({
 
 <template>
 	<div class="flex flex-col gap-2 p-6">
-		<BrowsePageLayout>
+		<div
+			v-if="curseforgeSupported"
+			class="source-switch"
+			role="tablist"
+			aria-label="Content source"
+		>
+			<button
+				role="tab"
+				:aria-selected="contentSource === 'modrinth'"
+				:class="{ active: contentSource === 'modrinth' }"
+				@click="contentSource = 'modrinth'"
+			>
+				Modrinth
+			</button>
+			<button
+				role="tab"
+				:aria-selected="contentSource === 'curseforge'"
+				:class="{ active: contentSource === 'curseforge' }"
+				@click="contentSource = 'curseforge'"
+			>
+				CurseForge
+			</button>
+		</div>
+		<CurseForgeBrowse v-if="showCurseForge" :project-type="String(projectType)" :instance="instance" />
+		<BrowsePageLayout v-else>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">
 					<template #open_link="{ option }">
@@ -1511,8 +1562,38 @@ provideBrowseManager({
 			@browse-modpacks="() => {}"
 			@create="handleServerModpackFlowCreate"
 		/>
-		<Teleport v-if="browseRouteActive" to="#sidebar-teleport-target">
+		<Teleport v-if="browseRouteActive && !showCurseForge" to="#sidebar-teleport-target">
 			<BrowseSidebar />
 		</Teleport>
 	</div>
 </template>
+
+<style scoped>
+.source-switch {
+	display: inline-flex;
+	align-self: flex-start;
+	gap: 0.25rem;
+	padding: 0.25rem;
+	border-radius: 999px;
+	background: var(--color-button-bg);
+}
+
+.source-switch button {
+	border: none;
+	border-radius: 999px;
+	padding: 0.4rem 1.1rem;
+	font-weight: 700;
+	background: transparent;
+	color: var(--color-secondary, inherit);
+	cursor: pointer;
+	transition:
+		background 0.25s ease,
+		color 0.25s ease,
+		transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.source-switch button.active {
+	background: var(--ouro-gradient, var(--color-brand));
+	color: var(--color-accent-contrast);
+}
+</style>

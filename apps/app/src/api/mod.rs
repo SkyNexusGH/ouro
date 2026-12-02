@@ -22,6 +22,8 @@ pub mod users;
 pub mod utils;
 
 pub mod cache;
+pub mod curseforge;
+pub mod github;
 pub mod files;
 pub mod friends;
 pub mod worlds;

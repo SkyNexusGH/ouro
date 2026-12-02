@@ -67,6 +67,11 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import { type } from '@tauri-apps/plugin-os'
 import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import BlockedFilesNotice from '@/components/ui/curseforge/BlockedFilesNotice.vue'
+import { curseforgeConvertModpackFile, curseforgeIsModpackFile } from '@/helpers/curseforge'
+import { addBlockedCurseForgeFiles } from '@/helpers/curseforge-blocked'
+import { listenNativeDragDrop } from '@/helpers/native-drag-drop'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
@@ -1488,6 +1493,58 @@ function clearLiveNotifications() {
 	sharedInstanceLockNotice.value?.clearNotifications()
 }
 
+// Ouro: drop modpacks (.mrpack or CurseForge .zip) anywhere to create an instance.
+async function installCurseForgeModpackFile(path) {
+	addNotification({
+		type: 'info',
+		title: 'Preparing CurseForge modpack',
+		text: 'Looking up the modpack files on CurseForge…',
+	})
+	const converted = await curseforgeConvertModpackFile(path)
+	addBlockedCurseForgeFiles(converted.blocked)
+	await install_create_modpack_instance({ type: 'fromFile', path: converted.mrpack_path })
+	addNotification({
+		type: 'success',
+		title: `Installing ${converted.name}`,
+		text: 'A new instance is being created. Check the Library for progress.',
+	})
+}
+
+let unlistenGlobalDrop = null
+onMounted(() => {
+	listenNativeDragDrop(async (event) => {
+		if (event.type !== 'drop') return
+		const onInstancePage = route.path.startsWith('/instance/')
+		let unhandled = 0
+		for (const path of event.paths) {
+			const lower = path.toLowerCase()
+			try {
+				if (lower.endsWith('.mrpack')) {
+					await handleCommand({ event: 'RunMRPack', path })
+				} else if (lower.endsWith('.zip') && (await curseforgeIsModpackFile(path))) {
+					await installCurseForgeModpackFile(path)
+				} else {
+					unhandled++
+				}
+			} catch (error) {
+				handleError(error)
+			}
+		}
+		if (unhandled > 0 && !onInstancePage) {
+			addNotification({
+				type: 'info',
+				title: 'Drop mods on an instance',
+				text: 'Open an instance and drop mods, resource packs, or shaders on its Content page to add them. Modpacks can be dropped anywhere.',
+			})
+		}
+	})
+		.then((unlisten) => {
+			unlistenGlobalDrop = unlisten
+		})
+		.catch(handleError)
+})
+onUnmounted(() => unlistenGlobalDrop?.())
+
 async function handleCommand(e) {
 	if (!e) return
 
@@ -2189,6 +2246,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	/>
 	<ServerPlayHandler ref="serverPlayHandler" />
 	<SharedInstanceInviteHandler ref="sharedInstanceInviteHandler" />
+	<BlockedFilesNotice />
 	<SharedInstanceLockNotice ref="sharedInstanceLockNotice" />
 	<InstallToPlayModal ref="installToPlayModal" :show-external-warnings="false" />
 	<UpdateToPlayModal ref="updateToPlayModal" :show-external-warnings="false" />

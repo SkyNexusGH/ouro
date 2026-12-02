@@ -24,6 +24,31 @@ fn main() {
                     ),
             )
             .plugin(
+                "github",
+                InlinedPlugin::new()
+                    .commands(&["github_get_releases", "github_install_asset"])
+                    .default_permission(
+                        DefaultPermissionRule::AllowAllCommands,
+                    ),
+            )
+            .plugin(
+                "curseforge",
+                InlinedPlugin::new()
+                    .commands(&[
+                        "curseforge_available",
+                        "curseforge_search",
+                        "curseforge_get_project",
+                        "curseforge_get_files",
+                        "curseforge_install",
+                        "curseforge_convert_modpack",
+                        "curseforge_convert_modpack_file",
+                        "curseforge_is_modpack_file",
+                    ])
+                    .default_permission(
+                        DefaultPermissionRule::AllowAllCommands,
+                    ),
+            )
+            .plugin(
                 "cache",
                 InlinedPlugin::new()
                     .commands(&[

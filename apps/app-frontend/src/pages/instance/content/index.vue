@@ -86,6 +86,12 @@
 					@version-select="handleVersionSelect"
 					@version-hover="handleVersionHover"
 				/>
+				<GitHubInstallModal
+					ref="githubInstallModal"
+					:instance-id="instance.id"
+					:instance-name="instance.name"
+					@installed="initProjects('must_revalidate')"
+				/>
 			</template>
 		</ContentPageLayout>
 	</ReadyTransition>
@@ -152,6 +158,8 @@ import {
 	update_managed_modrinth_version,
 } from '@/helpers/instance'
 import { type InstanceContentData, loadInstanceContentData } from '@/helpers/instance-content'
+import GitHubInstallModal from '@/components/ui/github/GitHubInstallModal.vue'
+import { curseforgeIsModpackFile } from '@/helpers/curseforge'
 import { listenNativeDragDrop } from '@/helpers/native-drag-drop'
 import { get as getSettings, set as setSettings } from '@/helpers/settings'
 import { set_synced_pack_enabled, syncedPackKeys } from '@/helpers/synced-packs'
@@ -233,6 +241,7 @@ const skipNonEssentialWarnings = computed(() => appSettings.skipNonEssentialWarn
 const instancePage = injectInstancePage()
 const sharedInstanceState = injectSharedInstance()
 const instance = instancePage.instance
+const githubInstallModal = ref<InstanceType<typeof GitHubInstallModal> | null>(null)
 const offerSandbox = useOfferSandbox(() => instance.value?.sandbox)
 const isServerInstance = instancePage.isServerInstance
 const openSettings = () => instancePage.openSettings(1)
@@ -1740,6 +1749,7 @@ provideContentManager({
 	refresh: () => initProjects('must_revalidate'),
 	browse: handleBrowseContent,
 	uploadFiles: handleUploadFiles,
+	installFromGitHub: () => githubInstallModal.value?.show(),
 	hasUpdateSupport: true,
 	updateItem: handleUpdate,
 	bulkUpdateSelections,
@@ -1871,7 +1881,18 @@ onMounted(() => {
 	void listenNativeDragDrop(async (event) => {
 		if (event.type !== 'drop' || !instance.value || isInstanceBusy.value) return
 
-		await installFilesFromPaths(event.paths.filter((file) => !file.endsWith('.mrpack')))
+		// Ouro: modpacks (.mrpack and CurseForge .zip) are handled app-wide and become new instances.
+		const files: string[] = []
+		for (const file of event.paths) {
+			if (file.toLowerCase().endsWith('.mrpack')) continue
+			if (
+				file.toLowerCase().endsWith('.zip') &&
+				(await curseforgeIsModpackFile(file).catch(() => false))
+			)
+				continue
+			files.push(file)
+		}
+		await installFilesFromPaths(files)
 	})
 		.then((unlisten) => {
 			if (isUnmounted) {
