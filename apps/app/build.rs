@@ -34,6 +34,8 @@ fn main() {
                         "ouro_snapshot_list",
                         "ouro_snapshot_restore",
                         "ouro_snapshot_delete",
+                        "ouro_analyze_crash",
+                        "ouro_check_mods",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

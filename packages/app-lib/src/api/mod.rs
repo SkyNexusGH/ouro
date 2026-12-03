@@ -1,6 +1,7 @@
 //! API for interacting with Theseus
 pub mod analytics;
 pub mod cache;
+pub mod crash_helper;
 pub mod curseforge;
 pub mod curseforge_modpack;
 pub mod debug_info;
@@ -14,6 +15,7 @@ pub mod logs;
 pub mod metadata;
 pub mod minecraft_auth;
 pub mod minecraft_skins;
+pub mod mod_checker;
 pub mod mr_auth;
 pub mod onboarding_checklist;
 pub mod pack;

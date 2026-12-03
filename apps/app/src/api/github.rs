@@ -1,7 +1,9 @@
 //! Tauri commands for installing mods from GitHub releases.
 use crate::api::Result;
 use theseus::github_releases::{self, GhRepoReleases};
+use theseus::crash_helper::{self, CrashAnalysis};
 use theseus::instance_snapshots::{self, SnapshotInfo};
+use theseus::mod_checker::{self, ModIssue};
 use theseus::skin_finder::{self, FoundSkinFile};
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
@@ -14,6 +16,8 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             ouro_snapshot_list,
             ouro_snapshot_restore,
             ouro_snapshot_delete,
+            ouro_analyze_crash,
+            ouro_check_mods,
         ])
         .build()
 }
@@ -64,4 +68,19 @@ pub async fn ouro_snapshot_restore(instance_id: String, snapshot_id: String) -> 
 #[tauri::command]
 pub async fn ouro_snapshot_delete(instance_id: String, snapshot_id: String) -> Result<()> {
     Ok(instance_snapshots::delete_snapshot(&instance_id, &snapshot_id).await?)
+}
+
+/// Ouro crash helper: explains a crash from the last `within_minutes` minutes.
+#[tauri::command]
+pub async fn ouro_analyze_crash(
+    instance_id: String,
+    within_minutes: Option<u64>,
+) -> Result<Option<CrashAnalysis>> {
+    Ok(crash_helper::analyze_recent_crash(&instance_id, within_minutes.unwrap_or(5)).await?)
+}
+
+/// Ouro mod checker: duplicates and wrong-loader mods.
+#[tauri::command]
+pub async fn ouro_check_mods(instance_id: String) -> Result<Vec<ModIssue>> {
+    Ok(mod_checker::check_mods(&instance_id).await?)
 }

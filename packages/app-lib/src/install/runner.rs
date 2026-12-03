@@ -1590,6 +1590,16 @@ async fn run_request(
                 job_id,
                 "bulk_update_content",
                 || async move {
+                    // Ouro: snapshot before bulk updates so they can be rolled back.
+                    if let Err(error) =
+                        crate::api::instance_snapshots::create_automatic_snapshot(
+                            &instance_id,
+                            "Before updating mods",
+                        )
+                        .await
+                    {
+                        tracing::warn!("Couldn't snapshot before bulk update: {error}");
+                    }
                     lock_instance(&instance_id, state).await?;
                     update_progress(
                         job_id,
