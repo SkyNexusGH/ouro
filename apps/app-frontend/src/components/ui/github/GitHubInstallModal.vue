@@ -180,7 +180,7 @@ defineExpose({ show, hide })
 }
 
 .gh-input:focus-visible {
-	outline: 2px solid var(--color-brand);
+	outline: 2px solid rgba(77, 255, 0, 0.45);
 	outline-offset: 1px;
 }
 
@@ -189,8 +189,8 @@ defineExpose({ show, hide })
 	border-radius: 999px;
 	padding: 0.45rem 1rem;
 	font-weight: 700;
-	color: var(--color-accent-contrast);
-	background: var(--ouro-gradient, var(--color-brand));
+	color: #000;
+	background: #f7f7f8;
 	cursor: pointer;
 }
 

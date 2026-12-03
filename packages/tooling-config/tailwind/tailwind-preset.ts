@@ -4,6 +4,13 @@ import type { Config } from 'tailwindcss'
 const config: Config = {
 	theme: {
 		extend: {
+			// Ouro: rounder, softer corners everywhere
+			borderRadius: {
+				lg: '0.8rem',
+				xl: '1.05rem',
+				'2xl': '1.4rem',
+				'3xl': '1.9rem',
+			},
 			colors: {
 				surface: {
 					1: 'var(--surface-1)',

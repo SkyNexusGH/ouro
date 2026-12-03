@@ -35,7 +35,7 @@ const { formatMessage } = useVIntl()
 const { showAds } = injectPageContext()
 const formatNumber = useFormatNumber()
 const messages = defineMessages({
-	tasks: { id: 'app.download-manager.tasks', defaultMessage: 'Tasks' },
+	tasks: { id: 'app.download-manager.tasks', defaultMessage: 'Downloads' },
 	active: { id: 'app.download-manager.active', defaultMessage: 'Active' },
 	attention: { id: 'app.download-manager.attention', defaultMessage: 'Needs attention' },
 	clearAll: { id: 'app.download-manager.clear-all', defaultMessage: 'Clear all' },
@@ -76,30 +76,30 @@ defineExpose({ focus: () => panel.value?.focus() })
 		role="dialog"
 		:aria-label="formatMessage(messages.tasks)"
 		tabindex="-1"
-		class="flex w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-surface-3 ring-1 ring-inset ring-surface-5 outline-none"
+		class="ouro-downloads flex w-[400px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden outline-none"
 	>
-		<div class="flex h-14 shrink-0 items-center gap-2 p-4 shadow-[inset_0_-1px_0_var(--surface-5)]">
-			<span class="text-base font-semibold leading-6 text-contrast">
-				{{ formatMessage(messages.tasks) }}
-			</span>
-			<span
-				v-if="activeJobs.length"
-				class="flex h-6 min-w-6 items-center justify-center rounded-full border border-solid border-brand px-1 text-sm font-semibold leading-[18px] text-brand tabular-nums"
-				style="background-color: var(--color-green-highlight)"
-			>
-				{{ formatNumber(activeJobs.length) }}
-			</span>
+		<div class="ouro-downloads__header">
+			<div class="flex min-w-0 flex-col gap-1">
+				<span class="ouro-eyebrow">{{ formatMessage(messages.tasks) }}</span>
+				<span class="text-xl font-semibold leading-6 tracking-tight text-contrast">
+					{{
+						activeJobs.length
+							? `${formatNumber(activeJobs.length)} in progress`
+							: 'All caught up'
+					}}
+				</span>
+			</div>
 			<span
 				v-if="rate"
 				v-tooltip="formatMessage(messages.rate)"
-				class="text-sm font-medium leading-5 text-primary tabular-nums"
+				class="ouro-downloads__chip tabular-nums"
 			>
 				{{ rate }}
 			</span>
 		</div>
 		<div class="relative min-h-0">
 			<div
-				class="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-surface-3 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
+				class="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-[#0b0b0e] to-transparent transition-opacity duration-200 motion-reduce:transition-none"
 				:class="showTopFade ? 'opacity-100' : 'opacity-0'"
 				aria-hidden="true"
 			/>
@@ -112,7 +112,7 @@ defineExpose({ focus: () => panel.value?.focus() })
 			>
 				<div ref="scroll-content" class="flex flex-col gap-4 p-2.5">
 					<template v-for="(section, index) in sections" :key="section.id">
-						<div v-if="index" class="h-px shrink-0 bg-surface-5" />
+						<div v-if="index" class="h-px shrink-0 bg-[rgba(255,255,255,0.06)]" />
 						<section class="flex flex-col">
 							<div
 								class="flex items-center gap-2"
@@ -123,7 +123,7 @@ defineExpose({ focus: () => panel.value?.focus() })
 							>
 								<button
 									type="button"
-									class="flex min-w-0 flex-1 items-center gap-2 rounded-md border-0 bg-transparent px-1.5 text-sm font-medium leading-5 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+									class="ouro-eyebrow flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
 									:aria-expanded="!collapsed.has(section.id)"
 									:aria-controls="`${sectionId}-${section.id}`"
 									@click="toggleSection(section.id)"
@@ -181,10 +181,61 @@ defineExpose({ focus: () => panel.value?.focus() })
 				</div>
 			</div>
 			<div
-				class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-surface-3 to-transparent transition-opacity duration-200 motion-reduce:transition-none"
+				class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-[#0b0b0e] to-transparent transition-opacity duration-200 motion-reduce:transition-none"
 				:class="showBottomFade ? 'opacity-100' : 'opacity-0'"
 				aria-hidden="true"
 			/>
 		</div>
 	</div>
 </template>
+
+<style scoped>
+/* Ouro: myhue-style glass panel */
+.ouro-downloads {
+	border-radius: 24px;
+	background: var(--ouro-card-bg, #0b0b0e);
+	border: 1px solid var(--ouro-card-border, rgba(255, 255, 255, 0.08));
+	box-shadow:
+		var(--ouro-card-shadow, none),
+		0 30px 60px -20px rgba(0, 0, 0, 0.9);
+	backdrop-filter: blur(24px);
+	animation: ouro-downloads-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.ouro-downloads__header {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 1.1rem 1.25rem 0.9rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ouro-downloads__chip {
+	padding: 0.3rem 0.7rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--color-text-primary, #f7f7f8);
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@keyframes ouro-downloads-in {
+	from {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ouro-downloads {
+		animation: none;
+	}
+}
+</style>

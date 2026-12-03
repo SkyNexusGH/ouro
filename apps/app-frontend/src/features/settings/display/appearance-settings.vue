@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {
-	AppearanceSettingsLayout,
 	injectAuth,
 	injectNotificationManager,
 	injectUserPreferences,
 	provideAppearanceSettings,
+	Toggle,
 } from '@modrinth/ui'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { platform } from '@tauri-apps/plugin-os'
@@ -140,5 +140,105 @@ provideAppearanceSettings({
 </script>
 
 <template>
-	<AppearanceSettingsLayout />
+	<div class="flex flex-col gap-6">
+		<section class="ouro-theme-card">
+			<div class="ouro-theme-preview" aria-hidden="true">
+				<span class="swatch swatch--bg" />
+				<span class="swatch swatch--surface" />
+				<span class="swatch swatch--white" />
+				<span class="swatch swatch--lime" />
+			</div>
+			<div class="flex flex-col gap-1">
+				<p class="ouro-eyebrow">Theme</p>
+				<h2 class="m-0 text-xl font-semibold tracking-tight text-contrast">Ouro OLED</h2>
+				<p class="m-0 text-secondary">
+					True black with graphite glass panels, white highlights, and a lime accent. More themes
+					and custom accent colors are planned for the theme gallery.
+				</p>
+			</div>
+		</section>
+
+		<div class="ouro-setting-card flex items-center justify-between gap-4 p-4">
+			<div>
+				<h3 id="advanced-rendering-label" class="m-0 text-lg font-semibold text-contrast">
+					Glass and blur effects
+				</h3>
+				<p class="m-0 mt-1 text-secondary">
+					Blurred backdrops, glass panels, and soft shadows. Turn this off if Ouro feels slow on
+					your computer.
+				</p>
+			</div>
+			<Toggle
+				id="advanced-rendering"
+				:model-value="theme.advancedRendering"
+				aria-labelledby="advanced-rendering-label"
+				@update:model-value="setAdvancedRendering"
+			/>
+		</div>
+
+		<div v-if="os !== 'macos'" class="ouro-setting-card flex items-center justify-between gap-4 p-4">
+			<div>
+				<h3 id="native-decorations-label" class="m-0 text-lg font-semibold text-contrast">
+					Use the system title bar
+				</h3>
+				<p class="m-0 mt-1 text-secondary">
+					Show your operating system's normal window frame instead of Ouro's own. Requires a
+					restart.
+				</p>
+			</div>
+			<Toggle
+				id="native-decorations"
+				:model-value="appSettings.nativeDecorations"
+				aria-labelledby="native-decorations-label"
+				@update:model-value="setNativeDecorations"
+			/>
+		</div>
+	</div>
 </template>
+
+<style scoped>
+.ouro-theme-card {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 1.25rem;
+	border-radius: 24px;
+	background: var(--ouro-card-bg);
+	border: 1px solid var(--ouro-card-border);
+	box-shadow: var(--ouro-card-shadow);
+}
+
+.ouro-theme-preview {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 6px;
+	flex-shrink: 0;
+	padding: 8px;
+	border-radius: 18px;
+	background: #000;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.swatch {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.swatch--bg {
+	background: #040405;
+}
+
+.swatch--surface {
+	background: #16161b;
+}
+
+.swatch--white {
+	background: #f7f7f8;
+}
+
+.swatch--lime {
+	background: linear-gradient(135deg, #4dff00, #d8ffa8);
+}
+</style>

@@ -94,8 +94,8 @@ const instanceLink = computed(() =>
 
 <template>
 	<div
-		class="flex flex-col gap-2.5 rounded-xl p-1.5"
-		:class="{ 'hover:bg-surface-4 focus-within:bg-surface-4': complete }"
+		class="ouro-job flex flex-col gap-2.5"
+		:class="{ 'ouro-job--done': complete }"
 		:aria-busy="job.busy || undefined"
 	>
 		<div class="flex items-center justify-between gap-2">
@@ -111,13 +111,13 @@ const instanceLink = computed(() =>
 				<Avatar
 					v-if="displayIcon"
 					:src="displayIcon"
-					size="36px"
+					size="44px"
 					no-shadow
-					class="!rounded-xl border border-solid border-surface-5"
+					class="!rounded-[12px] border border-solid border-[rgba(255,255,255,0.08)]"
 				/>
 				<div
 					v-else
-					class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-solid border-surface-5 bg-purple/10"
+					class="flex size-11 shrink-0 items-center justify-center rounded-[12px] border border-solid border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)]"
 				>
 					<component
 						:is="
@@ -263,11 +263,43 @@ const instanceLink = computed(() =>
 }
 
 .download-manager-progress :deep([role='progressbar']) {
-	background: var(--surface-2);
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.08);
+	overflow: hidden;
 }
 
+/* The progress fill is one of the few places the Ouro lime accent appears. */
 .download-manager-progress :deep(.progress-bar) {
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
+	border-radius: 999px;
+	background: var(--ouro-gradient, var(--color-brand));
+	box-shadow: 0 0 10px rgba(77, 255, 0, 0.35);
+}
+
+/* Ouro: each download is its own soft card */
+.ouro-job {
+	padding: 0.75rem;
+	border-radius: 16px;
+	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid rgba(255, 255, 255, 0.05);
+	transition:
+		background 0.2s,
+		transform 0.45s cubic-bezier(0.18, 1.9, 0.5, 1);
+}
+
+.ouro-job--done {
+	background: transparent;
+	border-color: transparent;
+}
+
+.ouro-job--done:hover,
+.ouro-job--done:focus-within {
+	background: rgba(255, 255, 255, 0.04);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ouro-job:hover {
+		transform: translateX(2px);
+	}
 }
 </style>

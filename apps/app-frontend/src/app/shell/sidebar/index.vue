@@ -86,7 +86,7 @@ const messages = defineMessages({
 
 <template>
 	<div
-		class="app-sidebar mt-px relative flex h-[calc(100vh-var(--top-bar-height))] w-[300px] shrink-0 flex-col overflow-visible border-0 border-l-[1px] border-solid border-[--brand-gradient-border] before:pointer-events-none before:absolute before:inset-y-0 before:-left-8 before:w-8 before:content-['']"
+		class="app-sidebar ouro-sidebar relative flex w-[300px] shrink-0 flex-col overflow-hidden before:pointer-events-none before:absolute before:inset-y-0 before:-left-8 before:w-8 before:content-['']"
 		:class="{
 			'before:shadow-[-15px_0_15px_-15px_rgba(0,0,0,0.1)_inset]': appTheme.advancedRendering,
 		}"
@@ -113,7 +113,7 @@ const messages = defineMessages({
 						v-show="hasLoggedIntoMinecraft"
 						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
 					>
-						<h3 class="text-base text-primary font-medium m-0">
+						<h3 class="ouro-sidebar-label m-0">
 							{{ formatMessage(messages.playingAs) }}
 						</h3>
 						<Suspense>
@@ -152,6 +152,45 @@ const messages = defineMessages({
 }
 
 .sidebar-scroll-fade {
-	background: var(--brand-gradient-fade-out-color);
+	background: linear-gradient(to bottom, transparent, rgba(7, 7, 9, 0.9));
+}
+
+/* Ouro: floating glass panel instead of a docked column */
+.ouro-sidebar {
+	margin: 0.75rem 0.75rem 0.75rem 0;
+	width: calc(300px - 0.75rem);
+	height: calc(100vh - var(--top-bar-height) - 1.5rem);
+	border-radius: 24px;
+	border: 1px solid var(--ouro-card-border, rgba(255, 255, 255, 0.08));
+	background: var(--ouro-card-bg, rgba(9, 9, 11, 0.8));
+	backdrop-filter: blur(18px) saturate(1.2);
+	box-shadow: var(--ouro-card-shadow);
+	animation: ouro-sidebar-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.ouro-sidebar-label {
+	margin-bottom: 0.5rem;
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--color-text-tertiary, #85858f);
+}
+
+@keyframes ouro-sidebar-in {
+	from {
+		opacity: 0;
+		transform: translateX(30px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ouro-sidebar {
+		animation: none;
+	}
 }
 </style>

@@ -335,7 +335,7 @@ onMounted(async () => {
 }
 
 .cf-input:focus-visible {
-	outline: 2px solid var(--color-brand);
+	outline: 2px solid rgba(77, 255, 0, 0.45);
 	outline-offset: 1px;
 }
 
@@ -347,7 +347,7 @@ onMounted(async () => {
 
 .cf-card:hover {
 	transform: translateY(-2px);
-	border-color: var(--color-brand-highlight);
+	border-color: rgba(255, 255, 255, 0.16);
 }
 
 .cf-title {
@@ -366,8 +366,8 @@ onMounted(async () => {
 	border-radius: 999px;
 	padding: 0.4rem 1rem;
 	font-weight: 700;
-	color: var(--color-accent-contrast);
-	background: var(--ouro-gradient, var(--color-brand));
+	color: #000;
+	background: #f7f7f8;
 	cursor: pointer;
 }
 

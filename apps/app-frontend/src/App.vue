@@ -68,6 +68,8 @@ import { type } from '@tauri-apps/plugin-os'
 import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import OuroBackdrop from '@/app/shell/OuroBackdrop.vue'
+import OuroDock from '@/app/shell/dock/OuroDock.vue'
 import BlockedFilesNotice from '@/components/ui/curseforge/BlockedFilesNotice.vue'
 import { curseforgeConvertModpackFile, curseforgeIsModpackFile } from '@/helpers/curseforge'
 import { addBlockedCurseForgeFiles } from '@/helpers/curseforge-blocked'
@@ -237,7 +239,8 @@ async function handleFullscreenChange() {
 	}
 }
 
-const APP_LEFT_NAV_WIDTH = '4rem'
+// Ouro: no left nav bar; navigation lives in the floating dock.
+const APP_LEFT_NAV_WIDTH = '0px'
 const APP_SIDEBAR_WIDTH = 300
 const INTERCOM_BUBBLE_DEFAULT_PADDING = 20
 const credentials = ref()
@@ -2058,62 +2061,13 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		<UnknownPackWarningModal ref="unknownPackWarningModal" />
 		<InstanceActionModals ref="instanceActionModals" />
 		<SharedInstanceModals ref="sharedInstanceModals" />
-		<div
-			class="app-grid-navbar bg-bg-raised flex flex-col p-[0.5rem] pt-0 gap-[0.25rem] w-[--left-bar-width]"
-		>
-			<NavButton
-				v-tooltip.right="formatMessage(messages.home)"
-				to="/"
-				:is-primary="(route) => route.path === '/'"
-				:is-subpage="
-					() =>
-						(route.path.startsWith('/browse') || route.path.startsWith('/project')) && route.query.i
-				"
-			>
-				<PlayIcon class="ml-0.5" />
-			</NavButton>
-			<NavButton
-				v-tooltip.right="formatMessage(commonMessages.discoverContentLabel)"
-				to="/browse/modpack"
-				:is-primary="() => route.path.startsWith('/browse') && !route.query.i && !route.query.sid"
-				:is-subpage="
-					(route) => route.path.startsWith('/project') && !route.query.i && !route.query.sid
-				"
-			>
-				<CompassIcon />
-			</NavButton>
-			<NavButton
-				v-if="appSettings.showSkinSelectorInSidebar"
-				v-tooltip.right="formatMessage(appMessages.skinSelectorLabel)"
-				to="/skins"
-			>
-				<ShirtIcon />
-			</NavButton>
-			<NavButton
-				v-if="globalSyncedOptionsQuery.data.value?.screenshots"
-				v-tooltip.right="formatMessage(messages.screenshots)"
-				to="/screenshots"
-			>
-				<ImageIcon />
-			</NavButton>
-			<suspense>
-				<QuickInstanceSwitcher>
-					<NavButton
-						v-tooltip.right="formatMessage(messages.createNewInstance)"
-						:to="() => installationModal?.show()"
-						:disabled="offline"
-					>
-						<PlusIcon />
-					</NavButton>
-				</QuickInstanceSwitcher>
-			</suspense>
-			<NavButton
-				v-tooltip.right="formatMessage(commonMessages.settingsLabel)"
-				:to="settingsActions.openSettings"
-			>
-				<SettingsIcon />
-			</NavButton>
-		</div>
+		<OuroDock
+			:show-skins="appSettings.showSkinSelectorInSidebar"
+			:show-screenshots="!!globalSyncedOptionsQuery.data.value?.screenshots"
+			:offline="offline"
+			@new-instance="installationModal?.show()"
+			@open-settings="settingsActions.openSettings()"
+		/>
 		<AppTitleBar
 			:can-navigate-back="canNavigateBack"
 			:can-navigate-forward="canNavigateForward"
@@ -2130,6 +2084,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			'disable-advanced-rendering': !appTheme.advancedRendering,
 		}"
 	>
+		<OuroBackdrop />
 		<div class="app-viewport flex-grow router-view">
 			<div
 				class="loading-indicator-container h-8 fixed z-50 pointer-events-none"
@@ -2256,7 +2211,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 .app-grid-layout,
 .app-contents {
 	--top-bar-height: 3rem;
-	--left-bar-width: 4rem;
+	--left-bar-width: 0px;
+	--ouro-dock-clearance: 96px;
 	--right-bar-width: 300px;
 }
 
@@ -2294,8 +2250,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	right: 0;
 	bottom: 0;
 	height: calc(100vh - var(--top-bar-height));
-	background-color: var(--color-bg);
-	border-top-left-radius: var(--radius-xl);
+	background-color: #000;
 
 	display: grid;
 	grid-template-columns: 1fr 0px;
@@ -2325,8 +2280,12 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 .app-viewport {
 	flex-grow: 1;
+	position: relative;
+	z-index: 1;
 	height: 100%;
 	overflow: auto;
+	/* Ouro: keep content clear of the floating dock */
+	padding-bottom: var(--ouro-dock-clearance);
 	overflow-x: hidden;
 	scrollbar-gutter: stable;
 }

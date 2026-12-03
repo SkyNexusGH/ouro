@@ -1,5 +1,5 @@
 <template>
-	<div class="flex flex-col gap-2" :class="rootClass">
+	<div class="ouro-page-header flex flex-col gap-2" :class="rootClass">
 		<div class="flex flex-wrap items-start gap-4 max-md:flex-col" :class="rowClass">
 			<div class="flex min-w-0 flex-1 gap-4" :class="mainClass">
 				<div v-if="$slots.leading" class="flex shrink-0 items-center gap-4">

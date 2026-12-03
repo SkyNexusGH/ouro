@@ -48,7 +48,7 @@ const HISTORY_STATE_KEY = 'tabbedModalSheet'
 const BADGE_CLASS =
 	'shrink-0 rounded-full bg-brand-highlight px-1.5 py-0.5 text-xs font-bold text-brand-green'
 const RAIL_ITEM_CLASS =
-	'relative flex h-11 w-full shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-[14px] border-none px-4 text-left text-base font-semibold leading-5 no-underline transition-all active:scale-[0.97]'
+	'ouro-rail-item relative flex h-11 w-full shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-[14px] border-none px-4 text-left text-base font-semibold leading-5 no-underline transition-all active:scale-[0.97]'
 const RAIL_TRANSITION_CLASS = 'duration-200 ease-out motion-reduce:transition-none'
 
 const slots = defineSlots<{
@@ -282,7 +282,7 @@ function tabClasses(tab: Tab, index: number) {
 			: 'bg-transparent text-orange hover:bg-highlight-orange'
 	}
 	return isSelected
-		? 'bg-[color-mix(in_srgb,var(--color-brand)_30%,transparent)] text-brand'
+		? 'ouro-rail-item--active bg-[color-mix(in_srgb,var(--color-brand)_30%,transparent)] text-brand'
 		: 'bg-transparent text-primary hover:bg-surface-4 hover:text-contrast'
 }
 
@@ -451,7 +451,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 		<div ref="layoutRoot" class="relative min-h-0 overflow-hidden" :class="gridClass">
 			<div
 				v-show="!showMobileDetail"
-				class="relative flex min-h-0 min-w-0 flex-col bg-surface-3"
+				class="ouro-settings-rail relative flex min-h-0 min-w-0 flex-col bg-surface-3"
 				:class="sidebarClass"
 			>
 				<div
@@ -702,7 +702,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 					@scroll="checkScrollState"
 				>
 					<div
-						class="flow-root min-h-full pt-6"
+						class="ouro-settings-content flow-root min-h-full pt-6"
 						:class="isMobile ? 'px-5' : 'px-6'"
 						:style="{ paddingBottom: contentBottomPadding }"
 					>

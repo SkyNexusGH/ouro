@@ -1,9 +1,12 @@
 <template>
 	<div v-if="instance" :class="{ 'flex h-full flex-col': isFixedRender }">
 		<div
-			:class="['p-6 pr-2 pb-4', { 'shrink-0': isFixedRender }]"
+			:class="['ouro-instance-hero', { 'shrink-0': isFixedRender }]"
 			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
 		>
+			<div class="ouro-instance-hero__art" :class="{ 'no-icon': !icon }" aria-hidden="true">
+				<img v-if="icon" :src="icon" alt="" />
+			</div>
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
 			<ConfirmDeleteInstanceModal
 				ref="deleteConfirmModal"
@@ -131,6 +134,8 @@ import { useOnline } from '@vueuse/core'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed, type ComputedRef, onUnmounted, ref, shallowRef, watch } from 'vue'
+
+import { setBackdropImage } from '@/helpers/ouro-backdrop'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 
 import ExportModal from '@/components/ui/ExportModal.vue'
@@ -1001,6 +1006,8 @@ useAppEvent('process', (event) => {
 })
 
 const icon = computed(() => getInstanceIconUrl(instance.value?.icon_path))
+// Ouro: the app backdrop follows the instance being viewed
+watch(icon, (url) => setBackdropImage(url), { immediate: true })
 
 const timePlayed = computed(() => {
 	return instance.value
@@ -1014,3 +1021,86 @@ onUnmounted(() => {
 	}
 })
 </script>
+
+<style scoped>
+/* Ouro: instance header as a hero banner with the instance art glowing behind it */
+.ouro-instance-hero {
+	position: relative;
+	margin: 1rem 1.25rem 0.5rem;
+	padding: 1.75rem 1.75rem 1.5rem;
+	border-radius: 28px;
+	border: 1px solid var(--ouro-card-border, rgba(255, 255, 255, 0.08));
+	box-shadow: var(--ouro-card-shadow);
+	overflow: hidden;
+	isolation: isolate;
+	animation: ouro-hero-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.ouro-instance-hero__art {
+	position: absolute;
+	inset: -30px;
+	z-index: -1;
+}
+
+.ouro-instance-hero__art img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: blur(36px) saturate(1.5) brightness(0.55);
+	transform: scale(1.2);
+}
+
+.ouro-instance-hero__art.no-icon {
+	background:
+		radial-gradient(70% 90% at 85% 10%, rgba(255, 255, 255, 0.07), transparent 60%),
+		linear-gradient(160deg, #0b0b0e, #121217 60%, #18181f);
+}
+
+.ouro-instance-hero__art::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.15));
+}
+
+.ouro-instance-hero :deep(h1) {
+	font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.ouro-instance-hero :deep(.avatar) {
+	/* no plate/outline behind the instance icon; shadow follows the icon's shape */
+	background: transparent !important;
+	outline: none !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+	filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+.ouro-instance-hero :deep(.avatar),
+.ouro-instance-hero :deep(img[alt]) {
+	transition: transform 0.6s cubic-bezier(0.18, 1.9, 0.5, 1);
+}
+
+.ouro-instance-hero:hover :deep(.avatar) {
+	transform: rotate(-4deg) scale(1.06);
+}
+
+@keyframes ouro-hero-in {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ouro-instance-hero {
+		animation: none;
+	}
+}
+</style>

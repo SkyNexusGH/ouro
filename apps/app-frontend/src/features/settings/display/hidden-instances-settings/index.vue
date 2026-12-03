@@ -17,9 +17,9 @@ const messages = defineMessages({
 		defaultMessage: 'Hidden instances',
 	},
 	description: {
-		id: 'app.behavior-settings.hidden-instances.description',
+		id: 'app.behavior-settings.hidden-instances.description.ouro',
 		defaultMessage:
-			"Instances you've hidden from your library on this device. Hidden instances aren't synced with your Modrinth account.",
+			"Instances you've hidden from your library on this device.",
 	},
 	empty: {
 		id: 'app.behavior-settings.hidden-instances.empty',

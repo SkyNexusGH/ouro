@@ -1593,7 +1593,7 @@ provideBrowseManager({
 }
 
 .source-switch button.active {
-	background: var(--ouro-gradient, var(--color-brand));
-	color: var(--color-accent-contrast);
+	background: #f7f7f8;
+	color: #000;
 }
 </style>

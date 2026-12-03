@@ -13,6 +13,7 @@ import dayjs from 'dayjs'
 import { computed, inject, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 
+import OuroHero from '@/components/ui/home/OuroHero.vue'
 import LibrarySection from '@/components/ui/library/index.vue'
 import { libraryScrollTop } from '@/components/ui/library/view-state'
 import WelcomeScreen from '@/components/ui/WelcomeScreen.vue'
@@ -125,6 +126,7 @@ function openPageContextMenu(event: MouseEvent) {
 		class="flex flex-col gap-3 p-6"
 		@contextmenu="openPageContextMenu"
 	>
+		<OuroHero v-if="recentInstances[0]" :key="recentInstances[0].id" :instance="recentInstances[0]" />
 		<RecentWorldsList
 			v-if="recentInstances?.length > 0 && appSettings.showJumpIn"
 			:recent-instances="recentInstances"

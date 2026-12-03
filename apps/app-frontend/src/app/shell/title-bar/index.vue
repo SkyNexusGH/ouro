@@ -32,10 +32,10 @@ const messages = defineMessages({
 <template>
 	<div
 		data-tauri-drag-region
-		class="app-title-bar relative z-[2] flex bg-bg-raised pl-1 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
+		class="app-title-bar relative z-[2] flex pl-2 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
 	>
 		<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-			<OuroLogo class="shrink-0 pointer-events-none text-[1.4rem]" />
+			<OuroLogo class="ouro-brand shrink-0 pointer-events-none text-[1.9rem]" />
 			<div data-tauri-drag-region class="ml-2 flex shrink-0 items-center gap-2">
 				<IconButton
 					type="outlined"
@@ -89,5 +89,26 @@ const messages = defineMessages({
 .app-title-bar {
 	height: var(--top-bar-height);
 	padding-right: var(--window-controls-width, 0px);
+	/* Ouro: see-through black so the instance artwork backdrop glows through */
+	background: rgba(0, 0, 0, 0.55);
+	backdrop-filter: blur(16px) saturate(1.2);
+	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+
+.app-title-bar :deep(button) {
+	transition: transform 0.45s cubic-bezier(0.18, 1.9, 0.5, 1);
+}
+
+.app-title-bar :deep(button:not(:disabled):hover) {
+	transform: scale(1.1);
+}
+
+.app-title-bar :deep(button:not(:disabled):active) {
+	transform: scale(0.88);
+	transition-duration: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
 }
 </style>

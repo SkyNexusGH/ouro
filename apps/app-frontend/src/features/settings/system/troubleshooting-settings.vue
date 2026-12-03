@@ -67,9 +67,9 @@ const messages = defineMessages({
 		defaultMessage: 'Debug info',
 	},
 	debugInfoDescription: {
-		id: 'app.settings.resource-management.debug-info.description',
+		id: 'app.settings.resource-management.debug-info.description.ouro',
 		defaultMessage:
-			'Export app logs and diagnostic data to a ZIP file to share with Modrinth support.',
+			'Export Ouro’s logs and diagnostic info to a ZIP file you can share when asking for help.',
 	},
 	exportDebugInfo: {
 		id: 'app.settings.resource-management.debug-info.export',
@@ -117,9 +117,9 @@ const messages = defineMessages({
 		defaultMessage: 'The app may load more slowly until the cache is rebuilt.',
 	},
 	appCacheDescription: {
-		id: 'app.settings.resource-management.app-cache.description',
+		id: 'app.settings.resource-management.app-cache.description.ouro',
 		defaultMessage:
-			'Clear cached data and download it again from Modrinth. The app may load more slowly until the cache is rebuilt.',
+			'Clear cached data and download it again. Ouro may load more slowly until the cache is rebuilt.',
 	},
 	appDatabaseBackupsTitle: {
 		id: 'app.settings.resource-management.app-database-backups.title',
@@ -281,39 +281,6 @@ async function handleCopyAdDetails() {
 			</Button>
 			<p class="m-0 leading-tight text-secondary">
 				{{ formatMessage(messages.debugInfoDescription) }}
-			</p>
-		</div>
-		<div class="flex flex-col gap-2.5">
-			<h2 class="m-0 text-lg font-semibold text-contrast">
-				{{ formatMessage(messages.reportAdTitle) }}
-			</h2>
-			<Button
-				id="copy-ad-details"
-				class="w-fit"
-				:disabled="copyingAdDetails || copiedAdDetails || !adConsentAvailable"
-				@click="handleCopyAdDetails"
-			>
-				<LoaderCircleIcon
-					v-if="copyingAdDetails"
-					class="motion-safe:animate-spin"
-					aria-hidden="true"
-				/>
-				<CheckIcon v-else-if="copiedAdDetails" class="text-green" aria-hidden="true" />
-				<CopyIcon v-else aria-hidden="true" />
-				{{ formatMessage(copiedAdDetails ? messages.copiedAdDetails : messages.copyAdDetails) }}
-			</Button>
-			<p class="m-0 leading-tight text-secondary">
-				<IntlFormatted :message-id="messages.reportAdDescription">
-					<template #support="{ children }">
-						<button
-							type="button"
-							class="inline cursor-pointer border-0 bg-transparent p-0 text-[length:inherit] leading-[inherit] text-blue hover:underline"
-							@click="openSupport"
-						>
-							<component :is="() => children" />
-						</button>
-					</template>
-				</IntlFormatted>
 			</p>
 		</div>
 		<div class="flex items-center justify-between gap-4">

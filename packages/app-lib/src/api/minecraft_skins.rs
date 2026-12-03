@@ -77,6 +77,7 @@ use super::data::Credentials;
 mod assets {
     mod default {
         mod default_skins;
+        mod ouro_skins;
         pub use default_skins::DEFAULT_SKINS;
     }
     pub use default::DEFAULT_SKINS;

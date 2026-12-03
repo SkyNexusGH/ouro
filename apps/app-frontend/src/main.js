@@ -1,4 +1,5 @@
 import 'overlayscrollbars/overlayscrollbars.css'
+import '@fontsource-variable/outfit'
 
 import { installTooltipDirective } from '@modrinth/ui'
 import { focusManager, VueQueryPlugin } from '@tanstack/vue-query'

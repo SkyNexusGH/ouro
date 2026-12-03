@@ -135,8 +135,7 @@ useAppEvent('loading', (e) => {
 }
 
 .app-logo {
-	font-size: 4rem;
-	animation: ouro-splash-bounce 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+	font-size: 4.5rem;
 }
 
 @keyframes ouro-splash-bounce {

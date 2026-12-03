@@ -413,42 +413,53 @@ html {
 
 .oled-mode {
 	@extend .dark-mode;
-	--surface-1: #000000;
-	--surface-1-5: #050506;
-	--surface-2: #09090a;
-	--surface-2-5: #0c0d11;
-	--surface-3: #101013;
-	--surface-4: #1b1b20;
-	--surface-5: #25262b;
+	/* Ouro (myhue-style): neutral near-black graphite, white as the main accent,
+	   lime only as a small brand accent (logo, active dot, focus, toggles). */
+	--surface-1: #040405;
+	--surface-1-5: #070709;
+	--surface-2: #09090b;
+	--surface-2-5: #0b0b0e;
+	--surface-3: #0e0e12;
+	--surface-4: #16161b;
+	--surface-5: #1f1f26;
 
-	--color-ad: #0d1828;
+	--color-text-primary: #f7f7f8;
+	--color-text-default: #c4c4cc;
+	--color-text-tertiary: #85858f;
 
-	--brand-gradient-bg: linear-gradient(
-		0deg,
-		rgba(22, 66, 51, 0.15) 0%,
-		rgba(55, 137, 73, 0.1) 100%
-	);
-	--brand-gradient-strong-bg: linear-gradient(
-		270deg,
-		rgba(9, 18, 14, 0.6) 10%,
-		rgba(19, 31, 23, 0.5) 100%
-	);
+	--color-ad: #0d0d10;
 
-	--color-gradient-button-bg: linear-gradient(180deg, #1b1b20 0%, #25262b 100%);
+	--color-gradient-button-bg: linear-gradient(180deg, #16161b 0%, #1f1f26 100%);
 
-	/* Ouro: lime brand from the logo, on pure OLED black */
+	/* lime brand accent from the logo */
 	--ouro-lime: #4dff00;
 	--ouro-lime-pale: #d8ffa8;
 	--ouro-gradient: linear-gradient(90deg, var(--ouro-lime), var(--ouro-lime-pale));
-	--color-green: var(--ouro-lime);
 	--color-brand: var(--ouro-lime);
-	--color-brand-highlight: rgba(77, 255, 0, 0.18);
-	--color-brand-shadow: rgba(77, 255, 0, 0.55);
-	--color-green-bg: rgba(77, 255, 0, 0.14);
+	--color-brand-highlight: rgba(255, 255, 255, 0.09);
+	--color-brand-shadow: rgba(255, 255, 255, 0.22);
 	--color-accent-contrast: #000000;
-	--brand-gradient-border: rgba(77, 255, 0, 0.12);
-	--brand-gradient-bg: linear-gradient(0deg, rgba(77, 255, 0, 0.06) 0%, rgba(216, 255, 168, 0.04) 100%);
-	--brand-gradient-strong-bg: linear-gradient(270deg, rgba(10, 26, 0, 0.7) 10%, rgba(18, 36, 6, 0.55) 100%);
+
+	/* one green only: every green (Play, success, installed...) is the Ouro lime */
+	--color-green: var(--ouro-lime);
+	--color-green-bg: rgba(77, 255, 0, 0.12);
+	--color-green-highlight: rgba(77, 255, 0, 0.12);
+
+	/* myhue glass card surfaces */
+	--ouro-card-bg:
+		linear-gradient(rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 55%),
+		linear-gradient(rgba(17, 17, 21, 0.72), rgba(7, 7, 9, 0.86));
+	--ouro-card-border: rgba(255, 255, 255, 0.08);
+	--ouro-card-shadow:
+		inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+		inset 0 -20px 40px -30px rgba(0, 0, 0, 0.9),
+		0 10px 30px -12px rgba(0, 0, 0, 0.6);
+
+	--brand-gradient-border: rgba(255, 255, 255, 0.08);
+	--brand-gradient-bg: transparent;
+	--brand-gradient-strong-bg: linear-gradient(270deg, rgba(14, 14, 18, 0.7) 10%, rgba(9, 9, 11, 0.6) 100%);
+	--brand-gradient-button: rgba(255, 255, 255, 0.06);
+	--brand-gradient-fade-out-color: linear-gradient(to bottom, rgba(4, 4, 5, 0), #040405 80%);
 }
 
 .retro-mode {

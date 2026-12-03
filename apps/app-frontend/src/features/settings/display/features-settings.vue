@@ -67,25 +67,29 @@ const messages = defineMessages({
 		defaultMessage: 'Show Screenshots tab in instances',
 	},
 	sidebarTitle: {
-		id: 'app.features-settings.sidebar.title',
-		defaultMessage: 'Sidebar',
+		id: 'app.features-settings.sidebar.title.ouro',
+		defaultMessage:
+			'Dock',
 	},
 	showAllScreenshotsTitle: {
-		id: 'app.features-settings.show-all-screenshots.title',
-		defaultMessage: 'Show all screenshots in sidebar',
+		id: 'app.features-settings.show-all-screenshots.title.ouro',
+		defaultMessage:
+			'Show Screenshots in the dock',
 	},
 	showAllScreenshotsDescription: {
-		id: 'app.features-settings.show-all-screenshots.description',
+		id: 'app.features-settings.show-all-screenshots.description.ouro',
 		defaultMessage:
-			'Show a button in the left sidebar to view screenshots from all your instances.',
+			'Add a button to the dock that shows screenshots from all your instances.',
 	},
 	showSkinSelectorTitle: {
-		id: 'app.features-settings.show-skin-selector.title',
-		defaultMessage: 'Show skin selector in sidebar',
+		id: 'app.features-settings.show-skin-selector.title.ouro',
+		defaultMessage:
+			'Show Skins in the dock',
 	},
 	showSkinSelectorDescription: {
-		id: 'app.features-settings.show-skin-selector.description',
-		defaultMessage: 'Show a button in the left sidebar to open the skin selector.',
+		id: 'app.features-settings.show-skin-selector.description.ouro',
+		defaultMessage:
+			'Add a button to the dock that opens the skin manager.',
 	},
 	quickInstancesTitle: {
 		id: 'app.features-settings.quick-instances.title',
@@ -97,16 +101,19 @@ const messages = defineMessages({
 			'Choose the maximum number of recent instances shown in the left sidebar. You can also adjust this by dragging the divider.',
 	},
 	playPageTitle: {
-		id: 'app.features-settings.play-page.title',
-		defaultMessage: 'Play page',
+		id: 'app.features-settings.play-page.title.ouro',
+		defaultMessage:
+			'Home',
 	},
 	showJumpInTitle: {
-		id: 'app.features-settings.show-jump-in.title',
-		defaultMessage: 'Show Jump in section',
+		id: 'app.features-settings.show-jump-in.title.ouro',
+		defaultMessage:
+			'Show “Jump back in”',
 	},
 	showJumpInDescription: {
-		id: 'app.features-settings.show-jump-in.description',
-		defaultMessage: 'Show recently played worlds and instances at the top of the Play page.',
+		id: 'app.features-settings.show-jump-in.description.ouro',
+		defaultMessage:
+			'Show your recently played worlds and instances on Home, under the Play banner.',
 	},
 })
 
@@ -254,34 +261,7 @@ onBeforeUnmount(flushQuickInstanceCount)
 </script>
 
 <template>
-	<section class="border-0 border-b border-solid border-surface-4 pb-6">
-		<div class="flex items-center justify-between gap-4">
-			<div>
-				<h2 id="sync-features-across-devices-label" class="m-0 text-lg font-semibold text-contrast">
-					{{ formatMessage(messages.syncAcrossDevicesTitle) }}
-				</h2>
-				<p class="m-0 mt-1 text-secondary">
-					{{ formatMessage(messages.syncAcrossDevicesDescription) }}
-				</p>
-			</div>
-			<span
-				v-tooltip="
-					!auth.user.value ? formatMessage(messages.syncAcrossDevicesSignedOutTooltip) : undefined
-				"
-				class="inline-flex shrink-0"
-			>
-				<Toggle
-					id="sync-features-across-devices"
-					:model-value="Boolean(auth.user.value) && settings.sync_features_across_devices"
-					:disabled="!auth.user.value"
-					aria-labelledby="sync-features-across-devices-label"
-					@update:model-value="updateSetting('sync_features_across_devices', $event)"
-				/>
-			</span>
-		</div>
-	</section>
-
-	<section class="mt-6">
+	<section>
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.instancePagesTitle) }}
 		</h2>
@@ -367,23 +347,6 @@ onBeforeUnmount(flushQuickInstanceCount)
 				/>
 			</div>
 
-			<div class="flex flex-col gap-2.5">
-				<h3 class="m-0 text-lg font-semibold text-contrast">
-					{{ formatMessage(messages.quickInstancesTitle) }}
-				</h3>
-				<Slider
-					id="quick-instances-in-sidebar"
-					:model-value="quickInstanceCount"
-					:aria-label="formatMessage(messages.quickInstancesTitle)"
-					:min="0"
-					:max="QUICK_INSTANCE_LIMIT_MAX"
-					:step="1"
-					@update:model-value="updateQuickInstanceCount"
-				/>
-				<p class="m-0 leading-tight">
-					{{ formatMessage(messages.quickInstancesDescription) }}
-				</p>
-			</div>
 		</div>
 	</section>
 

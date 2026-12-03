@@ -7,7 +7,6 @@ import {
 	HeartHandshakeIcon,
 	LanguagesIcon,
 	LightBulbIcon,
-	ModrinthIcon,
 	PaintbrushIcon,
 	RefreshCwIcon,
 	Settings2Icon,
@@ -32,10 +31,9 @@ import { getVersion } from '@tauri-apps/api/app'
 import { platform as getOsPlatform, version as getOsVersion } from '@tauri-apps/plugin-os'
 import { computed, ref } from 'vue'
 
+import ouroLogoUrl from '@/assets/branding/ouro-logo.png'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import PrivacySettings from '@/features/settings/account/privacy-settings.vue'
-import ProfileSettings from '@/features/settings/account/profile-settings.vue'
-import SocialSettings from '@/features/settings/account/social-settings.vue'
 import AppearanceSettings from '@/features/settings/display/appearance-settings.vue'
 import BehaviorSettings from '@/features/settings/display/behavior-settings.vue'
 import FeatureFlagSettings from '@/features/settings/display/feature-flag-settings.vue'
@@ -132,27 +130,6 @@ const tabs = [
 		developerOnly: true,
 	},
 	{
-		name: commonSettingsMessages.profile,
-		category: tabCategories.account,
-		icon: UserIcon,
-		content: ProfileSettings,
-	},
-	{
-		name: commonSettingsMessages.social,
-		category: tabCategories.account,
-		icon: HeartHandshakeIcon,
-		content: SocialSettings,
-	},
-	{
-		name: defineMessage({
-			id: 'app.settings.tabs.privacy',
-			defaultMessage: 'Privacy',
-		}),
-		category: tabCategories.account,
-		icon: EyeOffIcon,
-		content: PrivacySettings,
-	},
-	{
 		name: defineMessage({
 			id: 'app.settings.tabs.sandbox',
 			defaultMessage: 'Sandboxing',
@@ -216,6 +193,15 @@ const tabs = [
 		icon: WrenchIcon,
 		content: TroubleshootingSettings,
 	},
+	{
+		name: defineMessage({
+			id: 'app.settings.tabs.privacy',
+			defaultMessage: 'Privacy',
+		}),
+		category: tabCategories.system,
+		icon: EyeOffIcon,
+		content: PrivacySettings,
+	},
 ]
 
 const availableTabs = computed(() =>
@@ -236,9 +222,9 @@ function show() {
 	modal.value?.show()
 }
 
+// Ouro: there's no Modrinth profile tab; just open Settings.
 function showProfile(): void {
-	const profileTabIndex = availableTabs.value.findIndex((tab) => tab.content === ProfileSettings)
-	modal.value?.show(undefined, profileTabIndex >= 0 ? profileTabIndex : undefined)
+	modal.value?.show()
 }
 
 function showFeatureFlags(): void {
@@ -363,7 +349,7 @@ const messages = defineMessages({
 						}"
 						@click="devModeCount"
 					>
-						<ModrinthIcon aria-hidden="true" class="w-6 h-6" />
+						<img :src="ouroLogoUrl" alt="" aria-hidden="true" class="w-7 h-7" />
 					</button>
 					<div v-if="appInfo" class="max-w-[200px]">
 						<p class="m-0">
