@@ -114,6 +114,11 @@ export default new createRouter({
 					component: () => import('@/pages/instance/screenshots/index.vue'),
 				},
 				{
+					path: 'snapshots',
+					name: 'InstanceSnapshots',
+					component: () => import('@/pages/instance/snapshots/index.vue'),
+				},
+				{
 					path: 'logs',
 					name: 'InstanceLogs',
 					component: () => import('@/pages/instance/logs/index.vue'),

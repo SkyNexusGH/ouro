@@ -60,6 +60,7 @@ const importing = ref(false)
 const imported = ref(false)
 
 const launcherLabels: Record<string, string> = {
+	ModrinthApp: 'Modrinth App',
 	MultiMC: 'MultiMC',
 	GDLauncher: 'GDLauncher',
 	ATLauncher: 'ATLauncher',
@@ -196,7 +197,6 @@ onMounted(() => {
 						</label>
 					</div>
 				</div>
-				<p class="note">Importing from the Modrinth App is coming in a later update.</p>
 				<button
 					v-if="launchers?.length && !imported"
 					class="primary self-center"

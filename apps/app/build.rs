@@ -30,6 +30,10 @@ fn main() {
                         "github_get_releases",
                         "github_install_asset",
                         "ouro_find_recent_skin_downloads",
+                        "ouro_snapshot_create",
+                        "ouro_snapshot_list",
+                        "ouro_snapshot_restore",
+                        "ouro_snapshot_delete",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

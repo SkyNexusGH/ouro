@@ -8,6 +8,7 @@ pub mod friends;
 pub mod github_releases;
 pub mod handler;
 pub mod instance;
+pub mod instance_snapshots;
 pub mod jre;
 pub mod logs;
 pub mod metadata;

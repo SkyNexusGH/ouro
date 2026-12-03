@@ -1,6 +1,7 @@
 //! Tauri commands for installing mods from GitHub releases.
 use crate::api::Result;
 use theseus::github_releases::{self, GhRepoReleases};
+use theseus::instance_snapshots::{self, SnapshotInfo};
 use theseus::skin_finder::{self, FoundSkinFile};
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
@@ -9,6 +10,10 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             github_get_releases,
             github_install_asset,
             ouro_find_recent_skin_downloads,
+            ouro_snapshot_create,
+            ouro_snapshot_list,
+            ouro_snapshot_restore,
+            ouro_snapshot_delete,
         ])
         .build()
 }
@@ -36,3 +41,27 @@ pub async fn ouro_find_recent_skin_downloads(since_ms: u64) -> Result<Vec<FoundS
     Ok(skin_finder::find_recent_skin_downloads(since_ms).await?)
 }
 
+
+/// Ouro snapshots: invoke('plugin:github|ouro_snapshot_create', { instanceId, label })
+#[tauri::command]
+pub async fn ouro_snapshot_create(
+    instance_id: String,
+    label: Option<String>,
+) -> Result<SnapshotInfo> {
+    Ok(instance_snapshots::create_snapshot(&instance_id, label).await?)
+}
+
+#[tauri::command]
+pub async fn ouro_snapshot_list(instance_id: String) -> Result<Vec<SnapshotInfo>> {
+    Ok(instance_snapshots::list_snapshots(&instance_id).await?)
+}
+
+#[tauri::command]
+pub async fn ouro_snapshot_restore(instance_id: String, snapshot_id: String) -> Result<()> {
+    Ok(instance_snapshots::restore_snapshot(&instance_id, &snapshot_id).await?)
+}
+
+#[tauri::command]
+pub async fn ouro_snapshot_delete(instance_id: String, snapshot_id: String) -> Result<()> {
+    Ok(instance_snapshots::delete_snapshot(&instance_id, &snapshot_id).await?)
+}

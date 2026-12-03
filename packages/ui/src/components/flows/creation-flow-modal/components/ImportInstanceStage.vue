@@ -51,7 +51,7 @@
 							@update:model-value="toggleLauncherAll(launcher, $event)"
 							@click.stop
 						/>
-						<span class="font-semibold text-contrast">{{ launcher.name }}</span>
+						<span class="font-semibold text-contrast">{{ launcherLabel(launcher.name) }}</span>
 					</button>
 
 					<!-- Instance list (expanded) -->
@@ -226,6 +226,16 @@ watch(
 )
 
 // Selection helpers
+// Ouro: friendly launcher names
+const LAUNCHER_LABELS: Record<string, string> = {
+	ModrinthApp: 'Modrinth App',
+	Curseforge: 'CurseForge',
+	PrismLauncher: 'Prism Launcher',
+}
+function launcherLabel(name: string): string {
+	return LAUNCHER_LABELS[name] ?? name
+}
+
 function isInstanceSelected(launcherName: string, instance: string): boolean {
 	return ctx.importSelectedInstances.value[launcherName]?.has(instance) ?? false
 }

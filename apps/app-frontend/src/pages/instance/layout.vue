@@ -117,6 +117,7 @@ import {
 	PlusIcon,
 	StopCircleIcon,
 	TerminalSquareIcon,
+	HistoryIcon,
 	UserPlusIcon,
 } from '@modrinth/assets'
 import {
@@ -595,6 +596,12 @@ const tabs = computed(() => {
 			icon: GlobeIcon,
 		})
 	}
+
+	instanceTabs.push({
+		label: 'Snapshots',
+		href: `${basePath.value}/snapshots`,
+		icon: HistoryIcon,
+	})
 
 	instanceTabs.push({
 		label: formatMessage(messages.logsTab),
