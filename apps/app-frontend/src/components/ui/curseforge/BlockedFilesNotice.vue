@@ -61,7 +61,7 @@ import { blockedCurseForgeFiles, clearBlockedCurseForgeFiles } from '@/helpers/c
 
 .notice-pop-enter-active {
 	transition:
-		transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+		transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
 		opacity 0.2s ease;
 }
 

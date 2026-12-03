@@ -71,6 +71,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import OuroBackdrop from '@/app/shell/OuroBackdrop.vue'
 import OuroDock from '@/app/shell/dock/OuroDock.vue'
 import BlockedFilesNotice from '@/components/ui/curseforge/BlockedFilesNotice.vue'
+import OuroFirstRun from '@/components/ui/first-run/OuroFirstRun.vue'
 import { curseforgeConvertModpackFile, curseforgeIsModpackFile } from '@/helpers/curseforge'
 import { addBlockedCurseForgeFiles } from '@/helpers/curseforge-blocked'
 import { listenNativeDragDrop } from '@/helpers/native-drag-drop'
@@ -1513,6 +1514,26 @@ async function installCurseForgeModpackFile(path) {
 	})
 }
 
+// Ouro: guided first-run setup, shown once per device.
+const FIRST_RUN_KEY = 'ouro-first-run-done'
+function readFirstRunDone() {
+	try {
+		return localStorage.getItem(FIRST_RUN_KEY) === '1'
+	} catch {
+		return true
+	}
+}
+const firstRunDone = ref(readFirstRunDone())
+const showFirstRun = computed(() => stateInitialized.value && !firstRunDone.value)
+function finishFirstRun() {
+	firstRunDone.value = true
+	try {
+		localStorage.setItem(FIRST_RUN_KEY, '1')
+	} catch {
+		// storage unavailable; setup may show again next launch
+	}
+}
+
 let unlistenGlobalDrop = null
 onMounted(() => {
 	listenNativeDragDrop(async (event) => {
@@ -2202,6 +2223,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<ServerPlayHandler ref="serverPlayHandler" />
 	<SharedInstanceInviteHandler ref="sharedInstanceInviteHandler" />
 	<BlockedFilesNotice />
+	<OuroFirstRun v-if="showFirstRun" @done="finishFirstRun" />
 	<SharedInstanceLockNotice ref="sharedInstanceLockNotice" />
 	<InstallToPlayModal ref="installToPlayModal" :show-external-warnings="false" />
 	<UpdateToPlayModal ref="updateToPlayModal" :show-external-warnings="false" />
@@ -2308,7 +2330,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 
 @media (prefers-reduced-motion: no-preference) {
 	.nav-button-animated-enter-active {
-		transition: all 0.5s cubic-bezier(0.15, 1.4, 0.64, 0.96);
+		transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.nav-button-animated-leave-active {

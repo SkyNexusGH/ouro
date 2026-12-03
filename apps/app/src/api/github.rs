@@ -1,12 +1,14 @@
 //! Tauri commands for installing mods from GitHub releases.
 use crate::api::Result;
 use theseus::github_releases::{self, GhRepoReleases};
+use theseus::skin_finder::{self, FoundSkinFile};
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("github")
         .invoke_handler(tauri::generate_handler![
             github_get_releases,
             github_install_asset,
+            ouro_find_recent_skin_downloads,
         ])
         .build()
 }
@@ -26,3 +28,11 @@ pub async fn github_install_asset(
 ) -> Result<String> {
     Ok(github_releases::install_asset(&instance_id, &repo, &download_url).await?)
 }
+
+/// Ouro "Find skins": skin-shaped PNGs downloaded since `since_ms`.
+/// invoke('plugin:github|ouro_find_recent_skin_downloads', { sinceMs })
+#[tauri::command]
+pub async fn ouro_find_recent_skin_downloads(since_ms: u64) -> Result<Vec<FoundSkinFile>> {
+    Ok(skin_finder::find_recent_skin_downloads(since_ms).await?)
+}
+

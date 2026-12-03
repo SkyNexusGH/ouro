@@ -97,7 +97,7 @@ const messages = defineMessages({
 
 
 .app-title-bar :deep(button) {
-	transition: transform 0.45s cubic-bezier(0.18, 1.9, 0.5, 1);
+	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .app-title-bar :deep(button:not(:disabled):hover) {

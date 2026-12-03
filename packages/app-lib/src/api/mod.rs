@@ -20,6 +20,7 @@ pub mod process;
 pub mod reports;
 pub mod server_address;
 pub mod settings;
+pub mod skin_finder;
 pub mod tags;
 pub mod upload;
 pub mod users;

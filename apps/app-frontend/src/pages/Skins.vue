@@ -28,6 +28,7 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vu
 
 import EarsModIcon from '@/assets/skins/ears-mod.png'
 import EditSkinModal from '@/components/ui/skin/EditSkinModal.vue'
+import SkinFinder from '@/components/ui/skin/SkinFinder.vue'
 import VirtualSkinSectionList from '@/components/ui/skin/VirtualSkinSectionList.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
@@ -973,6 +974,20 @@ async function setupAddSkinDragDropListener() {
 	}
 }
 
+// Ouro "Find skins": a skin the user downloaded from a skin site in their browser.
+async function addFoundSkin(path: string) {
+	if (isSkinManagementReadOnly.value) return
+	try {
+		await processSkinFileBuffer(await get_dragged_skin_data(path))
+	} catch (error) {
+		addNotification({
+			title: formatMessage(messages.droppedFileErrorTitle),
+			text: getErrorMessage(error) || formatMessage(messages.droppedFileErrorText),
+			type: 'error',
+		})
+	}
+}
+
 async function processSkinFileBuffer(buffer: Uint8Array | ArrayBuffer) {
 	if (isSkinManagementReadOnly.value) return
 
@@ -1244,6 +1259,7 @@ await loadSkins()
 		</div>
 
 		<div class="pt-2">
+			<SkinFinder :disabled="isSkinManagementReadOnly" @add="addFoundSkin" />
 			<VirtualSkinSectionList
 				ref="skinSectionList"
 				:saved-skins="savedSkins"

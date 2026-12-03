@@ -94,8 +94,8 @@ async function onPlay(event: MouseEvent) {
 
 <style scoped>
 .hero {
-	--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-	--spring-strong: cubic-bezier(0.18, 1.9, 0.5, 1);
+	--spring: cubic-bezier(0.22, 1, 0.36, 1);
+	--spring-strong: cubic-bezier(0.22, 1, 0.36, 1);
 	position: relative;
 	display: flex;
 	align-items: flex-end;
@@ -137,7 +137,7 @@ async function onPlay(event: MouseEvent) {
 .hero-art.no-icon {
 	background:
 		radial-gradient(80% 80% at 80% 15%, rgba(255, 255, 255, 0.08), transparent 60%),
-		radial-gradient(60% 60% at 90% 10%, rgba(77, 255, 0, 0.12), transparent 60%),
+		radial-gradient(60% 60% at 90% 10%, rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.12), transparent 60%),
 		linear-gradient(160deg, #0b0b0e, #121217 55%, #1a1a21);
 }
 
@@ -163,13 +163,13 @@ async function onPlay(event: MouseEvent) {
 	height: min(28vh, 220px);
 	object-fit: contain;
 	filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
-	transform: translateY(-50%) rotate(4deg);
+	transform: translateY(-50%);
 	transition: transform 0.7s var(--spring-strong);
 	image-rendering: pixelated;
 }
 
 .hero:hover .hero-icon {
-	transform: translateY(-54%) rotate(-3deg) scale(1.05);
+	transform: translateY(-50%) scale(1.04);
 }
 
 .hero-stats {
@@ -254,7 +254,7 @@ p {
 }
 
 .play:hover:not(:disabled) {
-	transform: scale(1.07) rotate(-1.5deg);
+	transform: scale(1.04);
 }
 
 .play:active:not(:disabled) {
@@ -292,11 +292,8 @@ p {
 }
 
 @keyframes launch {
-	30% {
-		transform: scale(0.85);
-	}
-	60% {
-		transform: scale(1.15);
+	35% {
+		transform: scale(0.92);
 	}
 	100% {
 		transform: scale(1);

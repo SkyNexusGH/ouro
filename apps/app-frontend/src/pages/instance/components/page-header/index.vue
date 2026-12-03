@@ -1,5 +1,5 @@
 <template>
-	<PageHeader :title="instance.name">
+	<PageHeader :title="instance.name" :divider="false" :bottom-padding="false">
 		<template #leading>
 			<Avatar
 				:src="iconSrc"

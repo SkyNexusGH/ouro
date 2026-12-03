@@ -180,7 +180,7 @@ defineExpose({ show, hide })
 }
 
 .gh-input:focus-visible {
-	outline: 2px solid rgba(77, 255, 0, 0.45);
+	outline: 2px solid rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.45);
 	outline-offset: 1px;
 }
 
@@ -212,7 +212,7 @@ defineExpose({ show, hide })
 	transition: opacity 0.2s ease;
 }
 .gh-modal-enter-active .gh-modal {
-	transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .gh-modal-leave-active {
 	transition: opacity 0.15s ease;

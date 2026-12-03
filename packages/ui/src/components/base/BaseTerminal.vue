@@ -75,21 +75,21 @@ const props = withDefaults(
 	},
 )
 
-const FROG = [
-	'\x1B[32m     _    _ \x1B[37m',
-	'\x1B[32m    (o)--(o)      \x1B[37m',
-	'\x1B[32m   /.______.\\\x1B[37m',
-	'\x1B[32m   \\________/     \x1B[37m',
-	'\x1B[32m  ./        \\.    \x1B[37m',
-	'\x1B[32m ( .        , )\x1B[37m',
-	'\x1B[32m  \\ \\_\\\\ //_/ /\x1B[37m',
-	'\x1B[32m   ~~  ~~  ~~\x1B[37m',
+const SNAKE = [
+	'\x1B[32m      ____\x1B[37m',
+	'\x1B[32m     / o o\\___\x1B[37m',
+	'\x1B[32m     \\      __>~\x1B[37m',
+	'\x1B[32m      \\___  \\\x1B[37m',
+	'\x1B[32m   _______)  )\x1B[37m',
+	'\x1B[32m  /  _______/\x1B[37m',
+	'\x1B[32m (  (________\x1B[37m',
+	'\x1B[32m  \\__________)\x1B[37m',
 ]
 
 const EMPTY_STATE_BUBBLES: Record<string, string[]> = {
 	server: [
 		'   __________________________________________________',
-		' /  Welcome to your \x1B[32mModrinth Server\x1B[37m!                  \\',
+		' /  Welcome to your \x1B[32mserver\x1B[37m!                           \\',
 		'|   Press the green start button to start your server! |',
 		' \\____________________________________________________/',
 	],
@@ -141,7 +141,7 @@ function writeEmptyState() {
 	terminal.value.reset()
 	const bubble = EMPTY_STATE_BUBBLES[props.emptyStateType]
 	if (bubble) {
-		for (const line of [...bubble, ...FROG]) {
+		for (const line of [...bubble, ...SNAKE]) {
 			terminal.value.writeln(line)
 		}
 	}

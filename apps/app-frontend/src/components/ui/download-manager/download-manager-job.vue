@@ -273,7 +273,7 @@ const instanceLink = computed(() =>
 .download-manager-progress :deep(.progress-bar) {
 	border-radius: 999px;
 	background: var(--ouro-gradient, var(--color-brand));
-	box-shadow: 0 0 10px rgba(77, 255, 0, 0.35);
+	box-shadow: 0 0 10px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.35);
 }
 
 /* Ouro: each download is its own soft card */
@@ -284,7 +284,7 @@ const instanceLink = computed(() =>
 	border: 1px solid rgba(255, 255, 255, 0.05);
 	transition:
 		background 0.2s,
-		transform 0.45s cubic-bezier(0.18, 1.9, 0.5, 1);
+		transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ouro-job--done {

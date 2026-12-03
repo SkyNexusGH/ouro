@@ -26,7 +26,11 @@ fn main() {
             .plugin(
                 "github",
                 InlinedPlugin::new()
-                    .commands(&["github_get_releases", "github_install_asset"])
+                    .commands(&[
+                        "github_get_releases",
+                        "github_install_asset",
+                        "ouro_find_recent_skin_downloads",
+                    ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
                     ),

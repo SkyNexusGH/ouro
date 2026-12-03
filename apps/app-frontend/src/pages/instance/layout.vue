@@ -135,7 +135,6 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed, type ComputedRef, onUnmounted, ref, shallowRef, watch } from 'vue'
 
-import { setBackdropImage } from '@/helpers/ouro-backdrop'
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 
 import ExportModal from '@/components/ui/ExportModal.vue'
@@ -1006,8 +1005,6 @@ useAppEvent('process', (event) => {
 })
 
 const icon = computed(() => getInstanceIconUrl(instance.value?.icon_path))
-// Ouro: the app backdrop follows the instance being viewed
-watch(icon, (url) => setBackdropImage(url), { immediate: true })
 
 const timePlayed = computed(() => {
 	return instance.value
@@ -1033,7 +1030,7 @@ onUnmounted(() => {
 	box-shadow: var(--ouro-card-shadow);
 	overflow: hidden;
 	isolation: isolate;
-	animation: ouro-hero-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	animation: ouro-hero-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ouro-instance-hero__art {
@@ -1080,11 +1077,11 @@ onUnmounted(() => {
 
 .ouro-instance-hero :deep(.avatar),
 .ouro-instance-hero :deep(img[alt]) {
-	transition: transform 0.6s cubic-bezier(0.18, 1.9, 0.5, 1);
+	transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ouro-instance-hero:hover :deep(.avatar) {
-	transform: rotate(-4deg) scale(1.06);
+	transform: scale(1.04);
 }
 
 @keyframes ouro-hero-in {

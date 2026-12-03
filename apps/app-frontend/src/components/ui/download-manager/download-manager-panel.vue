@@ -199,7 +199,7 @@ defineExpose({ focus: () => panel.value?.focus() })
 		var(--ouro-card-shadow, none),
 		0 30px 60px -20px rgba(0, 0, 0, 0.9);
 	backdrop-filter: blur(24px);
-	animation: ouro-downloads-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	animation: ouro-downloads-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ouro-downloads__header {

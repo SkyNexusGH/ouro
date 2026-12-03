@@ -44,7 +44,7 @@ const versionRef = ref<HTMLElement | null>(null)
 		:class="{
 			'ouro-card--art': !compactMode,
 			'flex-row items-center justify-start gap-2.5 rounded-xl p-2.5': compactMode,
-			'flex-col items-start justify-end gap-3 rounded-[20px] p-3': !compactMode,
+			'flex-col items-stretch justify-start rounded-[20px]': !compactMode,
 			'[border-color:color-mix(in_srgb,var(--color-text-primary)_40%,transparent)] brightness-110':
 				selected,
 			'border-surface-4': !selected,
@@ -57,6 +57,13 @@ const versionRef = ref<HTMLElement | null>(null)
 				{ 'bg-surface-1': dimmed },
 			]"
 		>
+			<img
+				v-if="!compactMode && iconSrc"
+				:src="iconSrc"
+				alt=""
+				aria-hidden="true"
+				class="ouro-card__glow"
+			/>
 			<Avatar
 				class="pointer-events-none outline-none"
 				:class="[compactMode ? '!rounded-lg' : '!rounded-2xl', { 'opacity-25': dimmed }]"
@@ -102,85 +109,104 @@ const versionRef = ref<HTMLElement | null>(null)
 </template>
 
 <style scoped>
-/* Ouro: big cards become full-bleed artwork cards with springy hover */
+/* Ouro: instance cards. Icon shown whole and centered on a soft glow of its own
+   colors; name and version in their own strip below. Motion eases to a stop. */
 .ouro-card {
 	transition:
-		transform 0.55s cubic-bezier(0.18, 1.9, 0.5, 1),
-		border-color 0.25s,
+		transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 0.2s,
 		box-shadow 0.3s,
 		filter 0.2s;
 }
 
-.ouro-card:hover {
-	border-color: rgba(255, 255, 255, 0.16);
-}
-
 .ouro-card--art {
-	aspect-ratio: 4 / 5;
 	padding: 0 !important;
-	justify-content: flex-end !important;
+	gap: 0 !important;
 	border-radius: 22px !important;
+	background: var(--ouro-card-bg) !important;
+	border-color: var(--ouro-card-border) !important;
+	box-shadow: var(--ouro-card-shadow);
 	isolation: isolate;
 }
 
 .ouro-card--art:hover {
-	transform: translateY(-6px) rotate(-1deg) scale(1.03);
-	border-color: rgba(255, 255, 255, 0.2);
-	box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.9);
+	transform: translateY(-4px);
+	border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 .ouro-card--art:active {
-	transform: scale(0.96);
+	transform: translateY(-1px) scale(0.985);
 	transition-duration: 0.1s;
 }
 
+/* icon area */
 .ouro-card--art > div:first-child {
-	position: absolute;
-	inset: 0;
-	min-width: 0;
-	aspect-ratio: auto;
-	border-radius: 0;
-	z-index: 0;
-}
-
-.ouro-card--art > div:first-child :deep(img) {
+	position: relative;
+	display: grid;
+	place-items: center;
 	width: 100%;
-	height: 100%;
-	object-fit: cover;
+	min-width: 0 !important;
+	aspect-ratio: 5 / 4 !important;
 	border-radius: 0 !important;
-	transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+	overflow: hidden;
+	background: #050506;
 }
 
-.ouro-card--art:hover > div:first-child :deep(img) {
-	transform: scale(1.1) rotate(1deg);
-}
-
-.ouro-card--art > div:first-child::after {
-	content: '';
+.ouro-card__glow {
 	position: absolute;
-	inset: 0;
+	inset: -20%;
+	width: 140%;
+	height: 140%;
+	object-fit: cover;
+	filter: blur(28px) saturate(1.4) brightness(0.6);
+	opacity: 0.85;
 	pointer-events: none;
-	background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 6%, rgba(0, 0, 0, 0.25) 50%, transparent 75%);
+}
+
+.ouro-card--art > div:first-child > :deep(.avatar) {
+	position: relative;
+	width: 54% !important;
+	height: auto !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	aspect-ratio: 1;
+	background: transparent !important;
+	outline: none !important;
+	padding: 0 !important;
+	border-radius: 18% !important;
+	object-fit: contain;
+	filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+	transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ouro-card--art:hover > div:first-child > :deep(.avatar) {
+	transform: scale(1.05);
 }
 
 .ouro-card--art > div:first-child > :deep(div:last-child) {
 	z-index: 2;
 }
 
+/* name + version strip */
 .ouro-card--art > div:nth-child(2) {
 	position: relative;
-	z-index: 1;
-	padding: 0 4.25rem 1rem 1rem;
+	gap: 0.15rem !important;
+	padding: 0.75rem 1rem 0.9rem !important;
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .ouro-card--art > div:nth-child(2) p:first-child {
-	font-size: 1.05rem;
-	font-weight: 700;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.ouro-card--art > div:nth-child(2) p:nth-child(2) {
+	color: var(--color-text-tertiary, #85858f);
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.ouro-card,
-	.ouro-card--art > div:first-child :deep(img) {
+	.ouro-card--art > div:first-child > :deep(.avatar) {
 		transition: none;
 	}
 	.ouro-card--art:hover {

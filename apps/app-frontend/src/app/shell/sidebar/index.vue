@@ -165,7 +165,7 @@ const messages = defineMessages({
 	background: var(--ouro-card-bg, rgba(9, 9, 11, 0.8));
 	backdrop-filter: blur(18px) saturate(1.2);
 	box-shadow: var(--ouro-card-shadow);
-	animation: ouro-sidebar-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	animation: ouro-sidebar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ouro-sidebar-label {

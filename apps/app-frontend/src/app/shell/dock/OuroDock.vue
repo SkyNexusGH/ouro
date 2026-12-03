@@ -161,7 +161,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 	bottom: 18px;
 	z-index: 40;
 	transform: translateX(-50%);
-	animation: dock-rise 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+	animation: dock-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 @keyframes dock-rise {
@@ -208,7 +208,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 	cursor: pointer;
 	transform-origin: 50% 100%;
 	transition:
-		transform 0.45s cubic-bezier(0.18, 1.9, 0.5, 1),
+		transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
 		background 0.2s,
 		color 0.2s;
 }
@@ -240,18 +240,15 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 }
 
 .dock-item.bump {
-	animation: bump 0.6s cubic-bezier(0.18, 1.9, 0.5, 1);
+	animation: bump 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes bump {
 	0% {
 		transform: scale(1);
 	}
-	35% {
-		transform: scale(0.8) translateY(3px);
-	}
-	70% {
-		transform: scale(1.22) translateY(-7px);
+	40% {
+		transform: scale(0.9);
 	}
 	100% {
 		transform: scale(1);
@@ -275,7 +272,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 	transform: translate(-50%, 6px) scale(0.8);
 	transition:
 		opacity 0.15s,
-		transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :deep(.dock-item:hover .tip),
@@ -292,8 +289,8 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 	height: 6px;
 	border-radius: 50%;
 	background: var(--color-brand);
-	box-shadow: 0 0 8px 1px rgba(77, 255, 0, 0.55);
-	transition: transform 0.6s cubic-bezier(0.18, 1.9, 0.5, 1);
+	box-shadow: 0 0 8px 1px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.55);
+	transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

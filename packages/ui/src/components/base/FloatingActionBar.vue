@@ -286,8 +286,8 @@ defineOptions({
 
 .floating-action-bar-enter-active {
 	transition:
-		transform 0.25s cubic-bezier(0.15, 1.4, 0.64, 0.96),
-		opacity 0.25s cubic-bezier(0.15, 1.4, 0.64, 0.96);
+		transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .floating-action-bar-leave-active {

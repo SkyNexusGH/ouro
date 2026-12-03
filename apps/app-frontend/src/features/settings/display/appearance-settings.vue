@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { platform } from '@tauri-apps/plugin-os'
 import { computed } from 'vue'
 
+import ThemeGallery from '@/components/ui/theme/ThemeGallery.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { type ColorTheme, type DarkTheme, isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { type AppSettings, appSettingsKeys, get, set } from '@/helpers/settings.ts'
@@ -141,22 +142,7 @@ provideAppearanceSettings({
 
 <template>
 	<div class="flex flex-col gap-6">
-		<section class="ouro-theme-card">
-			<div class="ouro-theme-preview" aria-hidden="true">
-				<span class="swatch swatch--bg" />
-				<span class="swatch swatch--surface" />
-				<span class="swatch swatch--white" />
-				<span class="swatch swatch--lime" />
-			</div>
-			<div class="flex flex-col gap-1">
-				<p class="ouro-eyebrow">Theme</p>
-				<h2 class="m-0 text-xl font-semibold tracking-tight text-contrast">Ouro OLED</h2>
-				<p class="m-0 text-secondary">
-					True black with graphite glass panels, white highlights, and a lime accent. More themes
-					and custom accent colors are planned for the theme gallery.
-				</p>
-			</div>
-		</section>
+		<ThemeGallery />
 
 		<div class="ouro-setting-card flex items-center justify-between gap-4 p-4">
 			<div>
@@ -195,50 +181,3 @@ provideAppearanceSettings({
 		</div>
 	</div>
 </template>
-
-<style scoped>
-.ouro-theme-card {
-	display: flex;
-	align-items: center;
-	gap: 1.5rem;
-	padding: 1.25rem;
-	border-radius: 24px;
-	background: var(--ouro-card-bg);
-	border: 1px solid var(--ouro-card-border);
-	box-shadow: var(--ouro-card-shadow);
-}
-
-.ouro-theme-preview {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 6px;
-	flex-shrink: 0;
-	padding: 8px;
-	border-radius: 18px;
-	background: #000;
-	border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.swatch {
-	width: 34px;
-	height: 34px;
-	border-radius: 10px;
-	border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.swatch--bg {
-	background: #040405;
-}
-
-.swatch--surface {
-	background: #16161b;
-}
-
-.swatch--white {
-	background: #f7f7f8;
-}
-
-.swatch--lime {
-	background: linear-gradient(135deg, #4dff00, #d8ffa8);
-}
-</style>

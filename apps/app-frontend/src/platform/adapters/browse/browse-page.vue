@@ -1589,7 +1589,7 @@ provideBrowseManager({
 	transition:
 		background 0.25s ease,
 		color 0.25s ease,
-		transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .source-switch button.active {
