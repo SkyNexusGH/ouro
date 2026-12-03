@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import logoUrl from '@/assets/branding/ouro-logo.png'
+import OuroMark from '@/components/ui/OuroMark.vue'
 
 withDefaults(defineProps<{ showText?: boolean }>(), { showText: true })
 </script>
 
 <template>
 	<span class="ouro-logo">
-		<img :src="logoUrl" alt="" class="ouro-logo__mark" draggable="false" />
+		<OuroMark class="ouro-logo__mark" />
 		<span v-if="showText" class="ouro-logo__text">Ouro</span>
 	</span>
 </template>
@@ -22,7 +22,7 @@ withDefaults(defineProps<{ showText?: boolean }>(), { showText: true })
 
 .ouro-logo__mark {
 	height: 100%;
-	width: auto;
+	width: 1em;
 }
 
 .ouro-logo__text {

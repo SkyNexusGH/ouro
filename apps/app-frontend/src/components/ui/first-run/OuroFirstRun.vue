@@ -3,7 +3,7 @@ import { CheckIcon, SpinnerIcon } from '@modrinth/assets'
 import { injectInstanceImport, injectNotificationManager } from '@modrinth/ui'
 import { computed, onMounted, ref } from 'vue'
 
-import ouroLogoUrl from '@/assets/branding/ouro-logo.png'
+import OuroMark from '@/components/ui/OuroMark.vue'
 import ThemeGallery from '@/components/ui/theme/ThemeGallery.vue'
 import { handleSevereError } from '@/composables/use-error.js'
 import { login, set_default_user } from '@/helpers/auth.js'
@@ -124,7 +124,7 @@ onMounted(() => {
 		<Transition name="step" mode="out-in">
 			<!-- 1. Welcome -->
 			<section v-if="step === 'welcome'" key="welcome" class="step step--center">
-				<img :src="ouroLogoUrl" alt="" class="welcome-logo" />
+				<OuroMark class="welcome-logo" />
 				<h1 class="welcome-title">Welcome to <span class="wordmark">Ouro</span></h1>
 				<p class="lead">
 					A free, open-source Minecraft launcher. No ads, no tracking. Let’s get you set up; it

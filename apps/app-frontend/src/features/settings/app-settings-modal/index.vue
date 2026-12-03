@@ -31,7 +31,7 @@ import { getVersion } from '@tauri-apps/api/app'
 import { platform as getOsPlatform, version as getOsVersion } from '@tauri-apps/plugin-os'
 import { computed, ref } from 'vue'
 
-import ouroLogoUrl from '@/assets/branding/ouro-logo.png'
+import OuroMark from '@/components/ui/OuroMark.vue'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import PrivacySettings from '@/features/settings/account/privacy-settings.vue'
 import AppearanceSettings from '@/features/settings/display/appearance-settings.vue'
@@ -349,7 +349,7 @@ const messages = defineMessages({
 						}"
 						@click="devModeCount"
 					>
-						<img :src="ouroLogoUrl" alt="" aria-hidden="true" class="w-7 h-7" />
+						<OuroMark class="w-7 h-7" />
 					</button>
 					<div v-if="appInfo" class="max-w-[200px]">
 						<p class="m-0">
