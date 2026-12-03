@@ -58,6 +58,10 @@ export interface ContentManagerContext {
 	uploadFiles: () => void
 	/** Ouro: optional "install from GitHub releases" action. */
 	installFromGitHub?: () => void
+	/** Ouro: optional mod checker (duplicates / wrong loader). */
+	checkMods?: () => void
+	/** Ouro: optional one-click performance mods. */
+	installPerformancePack?: () => void
 
 	// Bulk actions (optional — when provided, used instead of one-by-one loops)
 	bulkDeleteItems?: (items: ContentItem[]) => Promise<void>

@@ -1,0 +1,129 @@
+# Builds Ouro for Windows and publishes a draft GitHub Release when a version
+# tag is pushed (e.g. `git tag v0.1.0 && git push origin v0.1.0`).
+# Tags containing "-beta" (e.g. v0.2.0-beta.1) are marked as pre-releases.
+#
+# Repository secrets used (Settings -> Secrets and variables -> Actions):
+#   TAURI_SIGNING_PRIVATE_KEY  contents of C:\Users\patka\.ouro\ouro-updater.key (required)
+#   CURSEFORGE_API_KEY         CurseForge API key (optional until approved)
+#   OURO_DISCORD_APP_ID        Discord application ID for Rich Presence (optional)
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      npm_config_manage_package_manager_versions: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          cache: true
+
+      - name: Write build-time settings (.env)
+        shell: bash
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          OURO_DISCORD_APP_ID: ${{ secrets.OURO_DISCORD_APP_ID }}
+        run: |
+          cp packages/app-lib/.env.prod packages/app-lib/.env
+          echo "CURSEFORGE_API_KEY=${CURSEFORGE_API_KEY}" >> packages/app-lib/.env
+          echo "OURO_DISCORD_APP_ID=${OURO_DISCORD_APP_ID}" >> packages/app-lib/.env
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build and publish draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          projectPath: apps/app
+          tauriScript: pnpm tauri
+          args: --config tauri-release.conf.json
+          tagName: ${{ github.ref_name }}
+          releaseName: Ouro ${{ github.ref_name }}
+          releaseBody: See the changes below. Download the `.exe` installer to install or update Ouro.
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-beta') }}
+          includeUpdaterJson: true
+
+  # Experimental: Linux builds (AppImage + .deb). Untested; failures don't block Windows.
+  linux:
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      npm_config_manage_package_manager_versions: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          cache: true
+
+      - name: Write build-time settings (.env)
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          OURO_DISCORD_APP_ID: ${{ secrets.OURO_DISCORD_APP_ID }}
+        run: |
+          cp packages/app-lib/.env.prod packages/app-lib/.env
+          echo "CURSEFORGE_API_KEY=${CURSEFORGE_API_KEY}" >> packages/app-lib/.env
+          echo "OURO_DISCORD_APP_ID=${OURO_DISCORD_APP_ID}" >> packages/app-lib/.env
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build and attach to the draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        with:
+          projectPath: apps/app
+          tauriScript: pnpm tauri
+          args: --config tauri-release.conf.json
+          tagName: ${{ github.ref_name }}
+          releaseName: Ouro ${{ github.ref_name }}
+          releaseDraft: true
+          prerelease: ${{ contains(github.ref_name, '-beta') }}
+          includeUpdaterJson: true

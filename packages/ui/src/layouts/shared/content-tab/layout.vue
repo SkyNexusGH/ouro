@@ -8,6 +8,8 @@ import {
 	FileIcon,
 	FolderOpenIcon,
 	GithubIcon,
+	GaugeIcon,
+	ShieldCheckIcon,
 	LinkIcon,
 	RefreshCwIcon,
 	SearchIcon,
@@ -1104,6 +1106,26 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 									From GitHub
 								</Button>
 								<Button
+									v-if="ctx.checkMods"
+									type="outlined"
+									size="lg"
+									:disabled="ctx.isBusy.value"
+									@click="ctx.checkMods"
+								>
+									<ShieldCheckIcon class="size-5" />
+									Check mods
+								</Button>
+								<Button
+									v-if="ctx.installPerformancePack"
+									type="outlined"
+									size="lg"
+									:disabled="ctx.isBusy.value || ctx.disableAddContent?.value"
+									@click="ctx.installPerformancePack"
+								>
+									<GaugeIcon class="size-5" />
+									Performance pack
+								</Button>
+								<Button
 									v-tooltip="
 										ctx.busyMessage?.value ??
 										(ctx.disableAddContent?.value ? ctx.disableAddContentTooltip : undefined)
@@ -1273,6 +1295,26 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 						>
 							<GithubIcon class="size-5" />
 							From GitHub
+						</Button>
+						<Button
+							v-if="ctx.checkMods"
+							type="outlined"
+							size="lg"
+							:disabled="ctx.isBusy.value"
+							@click="ctx.checkMods"
+						>
+							<ShieldCheckIcon class="size-5" />
+							Check mods
+						</Button>
+						<Button
+							v-if="ctx.installPerformancePack"
+							type="outlined"
+							size="lg"
+							:disabled="ctx.isBusy.value || ctx.disableAddContent?.value"
+							@click="ctx.installPerformancePack"
+						>
+							<GaugeIcon class="size-5" />
+							Performance pack
 						</Button>
 						<Button
 							v-tooltip="

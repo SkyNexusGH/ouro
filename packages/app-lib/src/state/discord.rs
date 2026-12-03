@@ -9,6 +9,11 @@ use tokio::sync::RwLock;
 
 use crate::state::ProcessManager;
 
+/// Ouro's Discord application ID, if this build has one.
+fn ouro_discord_app_id() -> Option<&'static str> {
+    option_env!("OURO_DISCORD_APP_ID").filter(|id| !id.trim().is_empty())
+}
+
 pub struct DiscordGuard {
     client: Arc<RwLock<DiscordIpcClient>>,
     connected: Arc<AtomicBool>,
@@ -18,7 +23,9 @@ impl DiscordGuard {
     /// Initialize discord IPC client, and attempt to connect to it
     /// If it fails, it will still return a DiscordGuard, but the client will be unconnected
     pub fn init() -> crate::Result<DiscordGuard> {
-        let dipc = DiscordIpcClient::new("1123683254248148992");
+        // Ouro: uses Ouro's own Discord application (OURO_DISCORD_APP_ID in the
+        // git-ignored app-lib .env). Without it, Rich Presence stays off.
+        let dipc = DiscordIpcClient::new(ouro_discord_app_id().unwrap_or("0"));
 
         Ok(DiscordGuard {
             client: Arc::new(RwLock::new(dipc)),
@@ -30,6 +37,9 @@ impl DiscordGuard {
     /// This MUST be called first in any client method that requires a connection, because those can PANIC if the client is not connected
     /// (No connection is different than a failed connection, the latter will not panic and can be retried)
     pub async fn retry_if_not_ready(&self) -> bool {
+        if ouro_discord_app_id().is_none() {
+            return false;
+        }
         let mut client = self.client.write().await;
         if !self.connected.load(std::sync::atomic::Ordering::Relaxed) {
             if client.connect().is_ok() {
@@ -73,8 +83,8 @@ impl DiscordGuard {
 
         let activity = Activity::new().state(msg).assets(
             Assets::new()
-                .large_image("modrinth_simple")
-                .large_text("Modrinth Logo"),
+                .large_image("ouro_logo")
+                .large_text("Ouro"),
         );
 
         // Attempt to set the activity

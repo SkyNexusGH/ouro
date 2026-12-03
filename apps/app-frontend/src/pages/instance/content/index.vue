@@ -86,6 +86,14 @@
 					@version-select="handleVersionSelect"
 					@version-hover="handleVersionHover"
 				/>
+				<ModToolsModal
+					ref="modToolsModal"
+					:instance-id="instance.id"
+					:instance-name="instance.name"
+					:loader="instance.loader"
+					:game-version="instance.game_version"
+					@changed="initProjects('must_revalidate')"
+				/>
 				<GitHubInstallModal
 					ref="githubInstallModal"
 					:instance-id="instance.id"
@@ -159,6 +167,7 @@ import {
 } from '@/helpers/instance'
 import { type InstanceContentData, loadInstanceContentData } from '@/helpers/instance-content'
 import GitHubInstallModal from '@/components/ui/github/GitHubInstallModal.vue'
+import ModToolsModal from '@/components/ui/mod-tools/ModToolsModal.vue'
 import { curseforgeIsModpackFile } from '@/helpers/curseforge'
 import { listenNativeDragDrop } from '@/helpers/native-drag-drop'
 import { get as getSettings, set as setSettings } from '@/helpers/settings'
@@ -242,6 +251,7 @@ const instancePage = injectInstancePage()
 const sharedInstanceState = injectSharedInstance()
 const instance = instancePage.instance
 const githubInstallModal = ref<InstanceType<typeof GitHubInstallModal> | null>(null)
+const modToolsModal = ref<InstanceType<typeof ModToolsModal> | null>(null)
 const offerSandbox = useOfferSandbox(() => instance.value?.sandbox)
 const isServerInstance = instancePage.isServerInstance
 const openSettings = () => instancePage.openSettings(1)
@@ -1750,6 +1760,9 @@ provideContentManager({
 	browse: handleBrowseContent,
 	uploadFiles: handleUploadFiles,
 	installFromGitHub: () => githubInstallModal.value?.show(),
+	checkMods: () => modToolsModal.value?.showCheck(),
+	installPerformancePack:
+		instance.value.loader === 'vanilla' ? undefined : () => modToolsModal.value?.showPerformancePack(),
 	hasUpdateSupport: true,
 	updateItem: handleUpdate,
 	bulkUpdateSelections,

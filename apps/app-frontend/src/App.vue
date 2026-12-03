@@ -71,6 +71,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import OuroBackdrop from '@/app/shell/OuroBackdrop.vue'
 import OuroDock from '@/app/shell/dock/OuroDock.vue'
 import BlockedFilesNotice from '@/components/ui/curseforge/BlockedFilesNotice.vue'
+import CrashHelperModal from '@/components/ui/crash/CrashHelperModal.vue'
 import OuroFirstRun from '@/components/ui/first-run/OuroFirstRun.vue'
 import { curseforgeConvertModpackFile, curseforgeIsModpackFile } from '@/helpers/curseforge'
 import { addBlockedCurseForgeFiles } from '@/helpers/curseforge-blocked'
@@ -2223,6 +2224,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	<ServerPlayHandler ref="serverPlayHandler" />
 	<SharedInstanceInviteHandler ref="sharedInstanceInviteHandler" />
 	<BlockedFilesNotice />
+	<CrashHelperModal />
 	<OuroFirstRun v-if="showFirstRun" @done="finishFirstRun" />
 	<SharedInstanceLockNotice ref="sharedInstanceLockNotice" />
 	<InstallToPlayModal ref="installToPlayModal" :show-external-warnings="false" />
