@@ -324,6 +324,7 @@ const messages = defineMessages({
 <template>
 	<TabbedModal
 		ref="modal"
+		class="ouro-settings-sheet"
 		:tabs="availableTabs"
 		:header="formatMessage(commonMessages.settingsLabel)"
 	>

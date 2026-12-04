@@ -448,7 +448,11 @@ defineExpose({ show, hide, selectedTab, setTab })
 				<XIcon class="size-5" aria-hidden="true" />
 			</button>
 		</div>
-		<div ref="layoutRoot" class="relative min-h-0 overflow-hidden" :class="gridClass">
+		<div
+			ref="layoutRoot"
+			class="tabbed-modal-grid relative min-h-0 overflow-hidden"
+			:class="gridClass"
+		>
 			<div
 				v-show="!showMobileDetail"
 				class="ouro-settings-rail relative flex min-h-0 min-w-0 flex-col bg-surface-3"
@@ -521,7 +525,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 							>
 								<div class="overflow-hidden">
 									<div
-										class="truncate px-4 pb-1.5 pt-1 text-sm font-extrabold uppercase leading-5 text-secondary"
+										class="ouro-rail-category truncate px-4 pb-1.5 pt-1 text-sm font-extrabold uppercase leading-5 text-secondary"
 									>
 										{{ formatMessage(tab.category) }}
 									</div>
@@ -629,7 +633,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 						<template v-for="(tab, index) in visibleTabs" :key="index">
 							<div
 								v-if="startsCategory(index) && tab.category"
-								class="shrink-0 truncate pb-1.5 text-sm font-extrabold uppercase leading-5 text-secondary"
+								class="ouro-rail-category shrink-0 truncate pb-1.5 text-sm font-extrabold uppercase leading-5 text-secondary"
 								:class="{ 'mt-3': index > 0 }"
 							>
 								{{ formatMessage(tab.category) }}
@@ -638,7 +642,7 @@ defineExpose({ show, hide, selectedTab, setTab })
 								:is="tab.href ? 'a' : 'button'"
 								v-bind="tabElementAttrs(tab)"
 								:class="[
-									'flex min-w-0 shrink-0 gap-2 items-center text-left rounded-[14px] px-4 py-2.5 border-none text-base leading-5 font-semibold cursor-pointer active:scale-[0.97] transition-all no-underline',
+									'ouro-rail-item flex min-w-0 shrink-0 gap-2 items-center text-left rounded-[14px] px-4 py-2.5 border-none text-base leading-5 font-semibold cursor-pointer active:scale-[0.97] transition-all no-underline',
 									{ 'no-click-animation subpixel-antialiased will-change-auto': tab.href },
 									tabClasses(tab, index),
 								]"
