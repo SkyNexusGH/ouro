@@ -9,7 +9,7 @@ The pipeline is in `.github/workflows/release.yml`. One-time setup on GitHub (re
      This key signs updates. **Back it up somewhere safe** (e.g. a password manager). If it's lost, existing installs can't receive updates.
    - `CURSEFORGE_API_KEY`: once CurseForge approves the application (optional until then).
    - `OURO_DISCORD_APP_ID`: see "Discord status" below (optional).
-2. **Pages → Source: GitHub Actions**, so `website/` is published (workflow: `website.yml`).
+2. **Website (Cloudflare Pages):** the site in `website/` is plain HTML with no build step. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, pick `SkyNexusGH/ouro`, set **Framework preset: None**, leave **Build command** empty, and set **Build output directory: `website`**. Cloudflare republishes the site whenever `website/` changes on `main`.
 
 Then, to release version 0.1.0:
 
