@@ -1,92 +1,94 @@
 <template>
-	<div
+	<button
 		v-if="accounts.length === 0"
-		class="flex flex-col gap-3 bg-button-bg border border-solid border-surface-5 rounded-xl p-3 mt-2"
+		class="acct-signin"
+		:disabled="loginDisabled"
+		@click="login()"
 	>
-		<span>{{ formatMessage(messages.notSignedIn) }}</span>
-		<Button type="colored" color="brand" :disabled="loginDisabled" @click="login()">
-			<LogInIcon v-if="!loginDisabled" />
-			<SpinnerIcon v-else class="animate-spin" />
-			{{ formatMessage(messages.signInToMinecraft) }}
-		</Button>
-	</div>
-	<Accordion
-		v-else
-		class="w-full mt-2 bg-button-bg border border-solid border-surface-5 rounded-xl overflow-clip"
-		button-class="button-base w-full bg-transparent px-3 py-2 border-0 cursor-pointer"
-		:open-by-default="false"
-	>
-		<template #title>
-			<div class="flex gap-2 w-full min-w-0">
-				<Avatar
-					size="36px"
-					:src="
-						selectedAccount
-							? avatarUrl
-							: 'https://launcher-files.modrinth.com/assets/steve_head.png'
-					"
-				/>
-				<div class="flex flex-col items-start w-full min-w-0">
-					<span class="truncate w-full text-left">{{
-						selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
-					}}</span>
-					<span class="text-secondary text-xs">{{ formatMessage(messages.minecraftAccount) }}</span>
-				</div>
-			</div>
-		</template>
-		<div class="bg-button-bg pt-1 pb-2 border-0 border-t border-solid border-surface-5">
-			<template v-if="accounts.length > 0">
-				<div v-for="account in accounts" :key="account.profile.id" class="flex gap-1 items-center">
-					<button
-						class="flex items-center flex-shrink flex-grow overflow-clip gap-2 p-2 border-0 bg-transparent cursor-pointer button-base min-w-0"
-						@click="setAccount(account)"
+		<LogInIcon v-if="!loginDisabled" aria-hidden="true" />
+		<SpinnerIcon v-else class="animate-spin" aria-hidden="true" />
+		{{ formatMessage(messages.signInToMinecraft) }}
+	</button>
+	<div v-else ref="root" class="acct">
+		<button
+			class="acct-trigger"
+			:class="{ open }"
+			:aria-expanded="open"
+			:aria-label="formatMessage(messages.minecraftAccount)"
+			@click="open = !open"
+		>
+			<Avatar
+				size="26px"
+				:src="
+					selectedAccount ? avatarUrl : 'https://launcher-files.modrinth.com/assets/steve_head.png'
+				"
+			/>
+			<span class="truncate">{{
+				selectedAccount ? selectedAccount.profile.name : formatMessage(messages.selectAccount)
+			}}</span>
+			<ChevronDownIcon class="chev" aria-hidden="true" />
+		</button>
+		<Transition name="acct-pop">
+			<div v-if="open" class="acct-panel">
+				<div class="acct-label">{{ formatMessage(messages.minecraftAccount) }}</div>
+				<template v-if="accounts.length > 0">
+					<div
+						v-for="account in accounts"
+						:key="account.profile.id"
+						class="flex gap-1 items-center"
 					>
-						<RadioButtonCheckedIcon
-							v-if="selectedAccount && selectedAccount.profile.id === account.profile.id"
-							class="w-5 h-5 text-brand shrink-0"
-						/>
-						<RadioButtonIcon v-else class="w-5 h-5 text-secondary shrink-0" />
-						<Avatar :src="getAccountAvatarUrl(account)" size="24px" />
-						<p
-							class="m-0 truncate min-w-0"
-							:class="
-								selectedAccount && selectedAccount.profile.id === account.profile.id
-									? 'text-contrast font-semibold'
-									: 'text-primary'
-							"
+						<button
+							class="flex items-center flex-shrink flex-grow overflow-clip gap-2 p-2 border-0 bg-transparent cursor-pointer button-base min-w-0"
+							@click="setAccount(account)"
 						>
-							{{ account.profile.name }}
-						</p>
-					</button>
-					<IconButton
-						v-tooltip="formatMessage(messages.removeAccount)"
-						type="quiet"
-						color="red"
-						:label="formatMessage(messages.removeAccount)"
-						class="mr-2 !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)] hover:!bg-red focus-visible:!bg-red hover:!text-[var(--color-accent-contrast)] focus-visible:!text-[var(--color-accent-contrast)]"
-						@click="logout(account.profile.id)"
+							<RadioButtonCheckedIcon
+								v-if="selectedAccount && selectedAccount.profile.id === account.profile.id"
+								class="w-5 h-5 text-brand shrink-0"
+							/>
+							<RadioButtonIcon v-else class="w-5 h-5 text-secondary shrink-0" />
+							<Avatar :src="getAccountAvatarUrl(account)" size="24px" />
+							<p
+								class="m-0 truncate min-w-0"
+								:class="
+									selectedAccount && selectedAccount.profile.id === account.profile.id
+										? 'text-contrast font-semibold'
+										: 'text-primary'
+								"
+							>
+								{{ account.profile.name }}
+							</p>
+						</button>
+						<IconButton
+							v-tooltip="formatMessage(messages.removeAccount)"
+							type="quiet"
+							color="red"
+							:label="formatMessage(messages.removeAccount)"
+							class="mr-2 !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)] hover:!bg-red focus-visible:!bg-red hover:!text-[var(--color-accent-contrast)] focus-visible:!text-[var(--color-accent-contrast)]"
+							@click="logout(account.profile.id)"
+						>
+							<TrashIcon />
+						</IconButton>
+					</div>
+				</template>
+				<div class="flex flex-col gap-2 px-2 pt-2">
+					<Button
+						v-if="accounts.length > 0"
+						class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
+						:disabled="loginDisabled"
+						@click="login()"
 					>
-						<TrashIcon />
-					</IconButton>
+						<PlusIcon />
+						{{ formatMessage(messages.addAccount) }}
+					</Button>
 				</div>
-			</template>
-			<div class="flex flex-col gap-2 px-2 pt-2">
-				<Button
-					v-if="accounts.length > 0"
-					class="w-full !bg-button-bg !text-primary ![box-shadow:var(--shadow-button)]"
-					:disabled="loginDisabled"
-					@click="login()"
-				>
-					<PlusIcon />
-					{{ formatMessage(messages.addAccount) }}
-				</Button>
 			</div>
-		</div>
-	</Accordion>
+		</Transition>
+	</div>
 </template>
 
 <script setup lang="ts">
 import {
+	ChevronDownIcon,
 	LogInIcon,
 	PlusIcon,
 	RadioButtonCheckedIcon,
@@ -95,7 +97,6 @@ import {
 	TrashIcon,
 } from '@modrinth/assets'
 import {
-	Accordion,
 	Avatar,
 	Button,
 	defineMessages,
@@ -103,6 +104,7 @@ import {
 	injectNotificationManager,
 	useVIntl,
 } from '@modrinth/ui'
+import { onClickOutside } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, onUnmounted, ref } from 'vue'
 
@@ -132,6 +134,10 @@ type MinecraftCredential = {
 		name: string
 	}
 }
+
+const open = ref(false)
+const root = ref<HTMLElement | null>(null)
+onClickOutside(root, () => (open.value = false))
 
 const accounts: Ref<MinecraftCredential[]> = ref([])
 const loginDisabled = ref(false)
@@ -285,3 +291,96 @@ const messages = defineMessages({
 	},
 })
 </script>
+
+<style scoped>
+.acct {
+	position: relative;
+}
+
+.acct-trigger,
+.acct-signin {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	max-width: 13rem;
+	height: 2.25rem;
+	padding: 0 0.7rem 0 0.3rem;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	background: rgba(20, 20, 22, 0.6);
+	color: var(--color-contrast);
+	font-weight: 700;
+	font-size: 0.85rem;
+	cursor: pointer;
+	transition: background 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acct-signin {
+	padding: 0 0.9rem;
+	background: #f7f7f8;
+	color: #000;
+	border: none;
+}
+
+.acct-trigger:hover,
+.acct-trigger.open {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.acct-trigger :deep(.avatar),
+.acct-trigger :deep(img) {
+	border-radius: 999px;
+}
+
+.acct-signin svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+.chev {
+	width: 0.9rem;
+	height: 0.9rem;
+	flex: none;
+	color: var(--color-secondary);
+	transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acct-trigger.open .chev {
+	transform: rotate(180deg);
+}
+
+.acct-panel {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 0.5rem);
+	z-index: 60;
+	width: 17rem;
+	padding: 0.5rem 0 0.25rem;
+	border-radius: 1.1rem;
+	background: rgba(16, 17, 16, 0.97);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+}
+
+.acct-label {
+	padding: 0.25rem 0.9rem 0.35rem;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--color-text-tertiary, #85858f);
+}
+
+.acct-pop-enter-active,
+.acct-pop-leave-active {
+	transition:
+		opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acct-pop-enter-from,
+.acct-pop-leave-to {
+	opacity: 0;
+	transform: translateY(-6px);
+}
+</style>

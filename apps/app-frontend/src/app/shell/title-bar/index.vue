@@ -1,85 +1,139 @@
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon, RightArrowIcon } from '@modrinth/assets'
-import { defineMessages, IconButton, useVIntl } from '@modrinth/ui'
+import { ChevronLeftIcon, ChevronRightIcon } from '@modrinth/assets'
+import { defineMessages, useVIntl } from '@modrinth/ui'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import OuroLogo from '@/components/ui/OuroLogo.vue'
-import { useRouter } from 'vue-router'
+import AccountsCard from '@/features/minecraft-accounts/accounts-card.vue'
+import type { MinecraftAccountsActions } from '@/features/minecraft-accounts/context'
 
 import AppActionBar from './action-bar.vue'
-import Breadcrumbs from './breadcrumbs.vue'
 import WindowControls from './window-controls.vue'
 
-defineProps<{
+const props = defineProps<{
 	canNavigateBack: boolean
 	canNavigateForward: boolean
-	showSidebarToggle: boolean
-	sidebarToggled: boolean
+	showSkins?: boolean
+	showScreenshots?: boolean
+	/** Transparent bar that floats over a full-bleed page (Home). */
+	overlay?: boolean
 }>()
 
 const emit = defineEmits<{
-	'toggle-sidebar': []
+	openSettings: []
 }>()
 
+const route = useRoute()
 const router = useRouter()
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	goBack: { id: 'app.navigation.go-back', defaultMessage: 'Go back' },
 	goForward: { id: 'app.navigation.go-forward', defaultMessage: 'Go forward' },
-	nextImage: { id: 'app.navigation.next-image', defaultMessage: 'Next image' },
 })
+
+type NavLink = { id: string; label: string; to: string; active: () => boolean }
+
+const links = computed<NavLink[]>(() => {
+	const list: NavLink[] = [
+		{
+			id: 'play',
+			label: 'Play',
+			to: '/',
+			active: () => route.path === '/' || route.path.startsWith('/instance'),
+		},
+		{
+			id: 'discover',
+			label: 'Discover',
+			to: '/browse/modpack',
+			active: () => route.path.startsWith('/browse') || route.path.startsWith('/project'),
+		},
+	]
+	if (props.showSkins !== false) {
+		list.push({
+			id: 'skins',
+			label: 'Skins',
+			to: '/skins',
+			active: () => route.path.startsWith('/skins'),
+		})
+	}
+	if (props.showScreenshots) {
+		list.push({
+			id: 'screenshots',
+			label: 'Screenshots',
+			to: '/screenshots',
+			active: () => route.path.startsWith('/screenshots'),
+		})
+	}
+	return list
+})
+
+function go(link: NavLink) {
+	if (route.path !== link.to) void router.push(link.to)
+}
+
+// The account switcher lives in the top bar; App provides its actions to the rest of the app.
+const accounts = ref<InstanceType<typeof AccountsCard> | null>(null)
+const minecraftAccounts = computed<MinecraftAccountsActions | null>(() => {
+	const card = accounts.value
+	if (!card) return null
+	return {
+		loginDisabled: card.loginDisabled,
+		refreshValues: card.refreshValues,
+		setEquippedSkin: card.setEquippedSkin,
+		setLoginDisabled: card.setLoginDisabled,
+		login: card.login,
+	}
+})
+defineExpose({ minecraftAccounts })
 </script>
 
 <template>
 	<div
 		data-tauri-drag-region
-		class="app-title-bar relative z-[2] flex pl-2 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
+		class="app-title-bar [grid-area:status] [.mac-traffic-lights_&]:pl-20"
+		:class="{ overlay }"
 	>
-		<div data-tauri-drag-region class="flex min-w-0 flex-1 items-center overflow-hidden p-2">
-			<OuroLogo class="ouro-brand shrink-0 pointer-events-none text-[1.9rem]" />
-			<div data-tauri-drag-region class="ml-2 flex shrink-0 items-center gap-2">
-				<IconButton
-					type="outlined"
-					:label="formatMessage(messages.goBack)"
-					class="!h-7 !min-w-7 !w-7 !border !border-surface-4 !p-0 !opacity-100"
+		<div data-tauri-drag-region class="side left">
+			<OuroLogo class="ouro-brand shrink-0 pointer-events-none text-[1.7rem]" />
+			<div class="history">
+				<button
+					:aria-label="formatMessage(messages.goBack)"
 					:disabled="!canNavigateBack"
 					@click="router.back()"
 				>
-					<ChevronLeftIcon
-						class="!size-4 !text-primary"
-						:class="{ 'opacity-20': !canNavigateBack }"
-					/>
-				</IconButton>
-				<IconButton
-					type="outlined"
-					:label="formatMessage(messages.goForward)"
-					class="!h-7 !min-w-7 !w-7 !border !border-surface-4 !p-0 !opacity-100"
+					<ChevronLeftIcon aria-hidden="true" />
+				</button>
+				<button
+					:aria-label="formatMessage(messages.goForward)"
 					:disabled="!canNavigateForward"
 					@click="router.forward()"
 				>
-					<ChevronRightIcon
-						class="!size-4 !text-primary"
-						:class="{ 'opacity-20': !canNavigateForward }"
-					/>
-				</IconButton>
+					<ChevronRightIcon aria-hidden="true" />
+				</button>
 			</div>
-			<Breadcrumbs />
 		</div>
-		<section data-tauri-drag-region class="flex shrink-0 ml-auto items-center">
-			<IconButton
-				v-if="showSidebarToggle"
-				:type="sidebarToggled ? 'base' : 'quiet'"
-				:label="formatMessage(messages.nextImage)"
-				class="mr-3 transition-transform"
-				:class="{ 'rotate-180': !sidebarToggled }"
-				@click="emit('toggle-sidebar')"
+
+		<nav class="pill" aria-label="Main navigation">
+			<button
+				v-for="link in links"
+				:key="link.id"
+				:class="{ on: link.active() }"
+				:aria-current="link.active() ? 'page' : undefined"
+				@click="go(link)"
 			>
-				<RightArrowIcon />
-			</IconButton>
-			<div class="flex mr-3">
-				<Suspense>
-					<AppActionBar />
-				</Suspense>
-			</div>
+				{{ link.label }}
+			</button>
+			<button @click="emit('openSettings')">Settings</button>
+		</nav>
+
+		<section data-tauri-drag-region class="side right">
+			<Suspense>
+				<AppActionBar />
+			</Suspense>
+			<Suspense>
+				<AccountsCard ref="accounts" />
+			</Suspense>
 			<WindowControls />
 		</section>
 	</div>
@@ -87,28 +141,118 @@ const messages = defineMessages({
 
 <style scoped>
 .app-title-bar {
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	position: relative;
+	z-index: 40;
+	display: flex;
+	align-items: center;
 	height: var(--top-bar-height);
+	padding-left: 0.9rem;
 	padding-right: var(--window-controls-width, 0px);
-	/* Ouro: see-through black so the instance artwork backdrop glows through */
-	background: rgba(0, 0, 0, 0.55);
-	backdrop-filter: blur(16px) saturate(1.2);
+	background: rgba(0, 0, 0, 0.72);
+	backdrop-filter: blur(18px) saturate(1.2);
 	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+	transition:
+		background 0.4s var(--ease),
+		border-color 0.4s var(--ease);
 }
 
-
-.app-title-bar :deep(button) {
-	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+/* Home: the bar floats over the full-bleed hero. */
+.app-title-bar.overlay {
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent);
+	backdrop-filter: none;
+	border-bottom-color: transparent;
 }
 
-.app-title-bar :deep(button:not(:disabled):hover) {
-	transform: scale(1.1);
+.side {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
 }
 
-.app-title-bar :deep(button:not(:disabled):active) {
-	transform: scale(0.88);
-	transition-duration: 0.08s;
+.side.right {
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+.history {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.history button {
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	background: rgba(255, 255, 255, 0.04);
+	color: var(--color-contrast);
+	cursor: pointer;
+	transition: background 0.2s var(--ease);
+}
+
+.history button:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.history button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+.history svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+.pill {
+	display: flex;
+	gap: 0.25rem;
+	padding: 0.3rem;
+	border-radius: 999px;
+	background: rgba(20, 20, 22, 0.6);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	backdrop-filter: blur(16px);
+}
+
+.pill button {
+	padding: 0.4rem 1.1rem;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--color-secondary, #a3a8a2);
+	font-weight: 700;
+	font-size: 0.875rem;
+	cursor: pointer;
+	transition:
+		background 0.25s var(--ease),
+		color 0.25s var(--ease);
+}
+
+.pill button:hover:not(.on) {
+	color: var(--color-contrast);
+}
+
+.pill button.on {
+	background: #f7f7f8;
+	color: #000;
+}
+
+.pill button:focus-visible,
+.history button:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.app-title-bar,
+	.pill button,
+	.history button {
+		transition: none;
+	}
 }
 </style>

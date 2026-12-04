@@ -43,6 +43,7 @@ import {
 	useVIntl,
 } from '@modrinth/ui'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { onClickOutside } from '@vueuse/core'
 import type { Ref } from 'vue'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { LocationQuery } from 'vue-router'
@@ -700,6 +701,18 @@ const showCurseForge = computed(
 	() => curseforgeSupported.value && contentSource.value === 'curseforge',
 )
 
+// Ouro: filters live in a sheet that opens from the "Filters" button (not a side panel).
+const filtersOpen = ref(false)
+const filtersAnchor = ref<HTMLElement | null>(null)
+onClickOutside(filtersAnchor, () => (filtersOpen.value = false), {
+	ignore: ['.popup-container', '[role="listbox"]', '.v-popper__popper'],
+})
+const activeFilterCount = computed(() =>
+	searchState.isServerType.value
+		? searchState.serverCurrentFilters.value.length
+		: searchState.currentFilters.value.length,
+)
+
 function resetInstanceContext() {
 	debugLog('instance context removed, resetting')
 	installedProjectIds.value = null
@@ -1310,6 +1323,8 @@ const searchState = useBrowseSearch({
 	providedFilters: combinedProvidedFilters,
 	environmentOverride: serverEnvironmentOverride,
 	search,
+	// Ouro: results as a card grid.
+	displayMode: ref('grid' as const),
 	persistentQueryParams: ['i', 'ai', 'shi', 'env', 'sid', 'wid', 'from'],
 	getExtraQueryParams: () => ({
 		sid: serverIdQuery.value || undefined,
@@ -1515,31 +1530,68 @@ provideBrowseManager({
 </script>
 
 <template>
-	<div class="flex flex-col gap-2 p-6">
-		<div
-			v-if="curseforgeSupported"
-			class="source-switch"
-			role="tablist"
-			aria-label="Content source"
-		>
-			<button
-				role="tab"
-				:aria-selected="contentSource === 'modrinth'"
-				:class="{ active: contentSource === 'modrinth' }"
-				@click="contentSource = 'modrinth'"
-			>
-				Modrinth
-			</button>
-			<button
-				role="tab"
-				:aria-selected="contentSource === 'curseforge'"
-				:class="{ active: contentSource === 'curseforge' }"
-				@click="contentSource = 'curseforge'"
-			>
-				CurseForge
-			</button>
-		</div>
-		<CurseForgeBrowse v-if="showCurseForge" :project-type="String(projectType)" :instance="instance" />
+	<div class="discover flex flex-col gap-2">
+		<header class="discover-head">
+			<div>
+				<h1>Discover</h1>
+				<p>Mods, modpacks, shaders and more. One click to add them to an instance.</p>
+			</div>
+			<div class="head-actions">
+				<div
+					v-if="curseforgeSupported"
+					class="source-switch"
+					role="tablist"
+					aria-label="Content source"
+				>
+					<button
+						role="tab"
+						:aria-selected="contentSource === 'modrinth'"
+						:class="{ active: contentSource === 'modrinth' }"
+						@click="contentSource = 'modrinth'"
+					>
+						Modrinth
+					</button>
+					<button
+						role="tab"
+						:aria-selected="contentSource === 'curseforge'"
+						:class="{ active: contentSource === 'curseforge' }"
+						@click="contentSource = 'curseforge'"
+					>
+						CurseForge
+					</button>
+				</div>
+				<div v-if="!showCurseForge" ref="filtersAnchor" class="filters-anchor">
+					<button
+						class="filters-btn"
+						:class="{ open: filtersOpen }"
+						:aria-expanded="filtersOpen"
+						@click="filtersOpen = !filtersOpen"
+					>
+						Filters
+						<em v-if="activeFilterCount > 0">{{ activeFilterCount }}</em>
+					</button>
+					<Transition name="sheet">
+						<div v-show="filtersOpen" class="filter-sheet" role="dialog" aria-label="Filters">
+							<div class="sheet-head">
+								<b>Filters</b>
+								<span>Version and loader follow the instance you're adding to.</span>
+							</div>
+							<div class="sheet-body">
+								<BrowseSidebar />
+							</div>
+							<div class="sheet-foot">
+								<button class="sheet-done" @click="filtersOpen = false">Show results</button>
+							</div>
+						</div>
+					</Transition>
+				</div>
+			</div>
+		</header>
+		<CurseForgeBrowse
+			v-if="showCurseForge"
+			:project-type="String(projectType)"
+			:instance="instance"
+		/>
 		<BrowsePageLayout v-else>
 			<template #after>
 				<ContextMenu ref="contextMenuRef" :label="formatMessage(messages.projectActionsLabel)">
@@ -1562,13 +1614,158 @@ provideBrowseManager({
 			@browse-modpacks="() => {}"
 			@create="handleServerModpackFlowCreate"
 		/>
-		<Teleport v-if="browseRouteActive && !showCurseForge" to="#sidebar-teleport-target">
-			<BrowseSidebar />
-		</Teleport>
 	</div>
 </template>
 
 <style scoped>
+.discover {
+	padding: 1.75rem 3.5rem 3rem;
+}
+
+.discover-head {
+	position: relative;
+	z-index: 30;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.discover-head h1 {
+	margin: 0;
+	font-size: 2.1rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	color: var(--color-contrast);
+}
+
+.discover-head p {
+	margin: 0.2rem 0 0;
+	font-size: 0.85rem;
+	color: var(--color-text-tertiary, #85858f);
+}
+
+.head-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.filters-anchor {
+	position: relative;
+}
+
+.filters-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	height: 2.6rem;
+	padding: 0 1.2rem;
+	border: none;
+	border-radius: 999px;
+	background: #f7f7f8;
+	color: #000;
+	font-weight: 700;
+	cursor: pointer;
+	transition: box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filters-btn:hover,
+.filters-btn.open {
+	box-shadow: 0 0 0 4px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.25);
+}
+
+.filters-btn em {
+	font-style: normal;
+	font-size: 0.72rem;
+	padding: 0.05rem 0.45rem;
+	border-radius: 999px;
+	background: #000;
+	color: var(--color-brand);
+}
+
+.filter-sheet {
+	position: absolute;
+	right: 0;
+	top: calc(100% + 0.6rem);
+	width: 26rem;
+	max-height: min(70vh, 40rem);
+	display: flex;
+	flex-direction: column;
+	border-radius: 1.4rem;
+	background: #101110;
+	isolation: isolate;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	box-shadow: 0 40px 90px rgba(0, 0, 0, 0.75);
+	overflow: hidden;
+	/* the filter groups were styled for the side panel; give them the same tokens */
+	--color-button-bg: rgba(255, 255, 255, 0.06);
+	--brand-gradient-border: rgba(255, 255, 255, 0.07);
+}
+
+.sheet-head {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	padding: 1rem 1.1rem 0.75rem;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sheet-head b {
+	color: var(--color-contrast);
+}
+
+.sheet-head span {
+	font-size: 0.78rem;
+	color: var(--color-text-tertiary, #85858f);
+}
+
+.sheet-body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.sheet-foot {
+	display: flex;
+	justify-content: flex-end;
+	padding: 0.75rem 1rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sheet-done {
+	height: 2.2rem;
+	padding: 0 1.1rem;
+	border: none;
+	border-radius: 999px;
+	background: #f7f7f8;
+	color: #000;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.sheet-enter-active,
+.sheet-leave-active {
+	transition:
+		opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-enter-from,
+.sheet-leave-to {
+	opacity: 0;
+	transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sheet-enter-active,
+	.sheet-leave-active,
+	.filters-btn {
+		transition: none;
+	}
+}
+
 .source-switch {
 	display: inline-flex;
 	align-self: flex-start;

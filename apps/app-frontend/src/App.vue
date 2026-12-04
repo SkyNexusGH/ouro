@@ -69,7 +69,6 @@ import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import OuroBackdrop from '@/app/shell/OuroBackdrop.vue'
-import OuroDock from '@/app/shell/dock/OuroDock.vue'
 import BlockedFilesNotice from '@/components/ui/curseforge/BlockedFilesNotice.vue'
 import CrashHelperModal from '@/components/ui/crash/CrashHelperModal.vue'
 import OuroFirstRun from '@/components/ui/first-run/OuroFirstRun.vue'
@@ -248,20 +247,13 @@ const INTERCOM_BUBBLE_DEFAULT_PADDING = 20
 const credentials = ref()
 const storedModrinthAccounts = ref([])
 let credentialsRefreshId = 0
-const sidebarToggled = ref(true)
-watch(
-	() => appSettings.toggleSidebar,
-	(toggleSidebar) => {
-		sidebarToggled.value = !toggleSidebar
-	},
-)
+// Ouro: the side panel is only used for project and user pages (their details live there).
 const forceSidebar = computed(
-	() =>
-		route.path.startsWith('/browse') ||
-		route.path.startsWith('/project') ||
-		route.path.startsWith('/user'),
+	() => route.path.startsWith('/project') || route.path.startsWith('/user'),
 )
-const sidebarVisible = computed(() => sidebarToggled.value || forceSidebar.value)
+const sidebarVisible = computed(() => forceSidebar.value)
+const homeRouteActive = computed(() => route.path === '/')
+const titleBar = ref()
 const hostingRouteActive = computed(() => route.path.startsWith('/hosting'))
 const hostingUpdateRequired = computed(
 	() =>
@@ -871,7 +863,6 @@ const handleClose = async () => {
 
 const queryClient = useQueryClient()
 
-
 const error = useError()
 const errorModal = ref()
 const minecraftAuthErrorModal = ref()
@@ -1396,7 +1387,7 @@ onMounted(() => {
 })
 
 const sidebar = ref(null)
-provideMinecraftAccounts(computed(() => sidebar.value?.minecraftAccounts ?? null))
+provideMinecraftAccounts(computed(() => titleBar.value?.minecraftAccounts ?? null))
 
 useAppEvent('command', handleCommand, appEvents)
 useAppEvent('notification', handleLiveNotification, appEvents)
@@ -2083,19 +2074,14 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		<UnknownPackWarningModal ref="unknownPackWarningModal" />
 		<InstanceActionModals ref="instanceActionModals" />
 		<SharedInstanceModals ref="sharedInstanceModals" />
-		<OuroDock
-			:show-skins="appSettings.showSkinSelectorInSidebar"
-			:show-screenshots="!!globalSyncedOptionsQuery.data.value?.screenshots"
-			:offline="offline"
-			@new-instance="installationModal?.show()"
-			@open-settings="settingsActions.openSettings()"
-		/>
 		<AppTitleBar
+			ref="titleBar"
 			:can-navigate-back="canNavigateBack"
 			:can-navigate-forward="canNavigateForward"
-			:show-sidebar-toggle="!forceSidebar && appSettings.toggleSidebar"
-			:sidebar-toggled="sidebarToggled"
-			@toggle-sidebar="sidebarToggled = !sidebarToggled"
+			:show-skins="appSettings.showSkinSelectorInSidebar"
+			:show-screenshots="!!globalSyncedOptionsQuery.data.value?.screenshots"
+			:overlay="homeRouteActive"
+			@open-settings="settingsActions.openSettings()"
 		/>
 	</div>
 	<div
@@ -2103,6 +2089,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		class="app-contents"
 		:class="{
 			'sidebar-enabled': sidebarVisible,
+			'under-bar': homeRouteActive,
 			'disable-advanced-rendering': !appTheme.advancedRendering,
 		}"
 	>
@@ -2236,7 +2223,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 .app-contents {
 	--top-bar-height: 3rem;
 	--left-bar-width: 0px;
-	--ouro-dock-clearance: 96px;
 	--right-bar-width: 300px;
 }
 
@@ -2283,6 +2269,12 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	&.sidebar-enabled {
 		grid-template-columns: 1fr 300px;
 	}
+
+	/* Home: content runs under the floating top bar. */
+	&.under-bar {
+		top: 0;
+		height: 100vh;
+	}
 }
 
 .loading-indicator-container {
@@ -2308,26 +2300,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	z-index: 1;
 	height: 100%;
 	overflow: auto;
-	/* Ouro: keep content clear of the floating dock */
-	padding-bottom: var(--ouro-dock-clearance);
 	overflow-x: hidden;
 	scrollbar-gutter: stable;
-}
-
-.app-contents::before {
-	z-index: 30;
-	content: '';
-	position: fixed;
-	left: var(--left-bar-width);
-	top: var(--top-bar-height);
-	right: calc(-1 * var(--left-bar-width));
-	bottom: calc(-1 * var(--left-bar-width));
-	border-radius: var(--radius-xl);
-	box-shadow: 1px 1px 15px rgba(0, 0, 0, 0.1) inset;
-	border-color: var(--surface-5);
-	border-width: 1px;
-	border-style: solid;
-	pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
