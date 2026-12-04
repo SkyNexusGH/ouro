@@ -252,7 +252,8 @@ const forceSidebar = computed(
 	() => route.path.startsWith('/project') || route.path.startsWith('/user'),
 )
 const sidebarVisible = computed(() => forceSidebar.value)
-const homeRouteActive = computed(() => route.path === '/')
+// Pages with a full-width hero: the top bar floats over them.
+const homeRouteActive = computed(() => route.path === '/' || route.path.startsWith('/instance/'))
 const titleBar = ref()
 const hostingRouteActive = computed(() => route.path.startsWith('/hosting'))
 const hostingUpdateRequired = computed(

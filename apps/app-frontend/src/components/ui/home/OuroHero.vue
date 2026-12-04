@@ -136,7 +136,13 @@ async function onPlay(event: MouseEvent) {
 	inset: 0;
 	z-index: -2;
 	background:
-		linear-gradient(0deg, #000 2%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0.35) 100%),
+		linear-gradient(
+			0deg,
+			#000 0%,
+			rgba(0, 0, 0, 0.8) 20%,
+			rgba(0, 0, 0, 0.3) 60%,
+			rgba(0, 0, 0, 0.35) 100%
+		),
 		linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 60%);
 }
 

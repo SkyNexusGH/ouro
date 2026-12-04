@@ -7,6 +7,8 @@
 			<div class="ouro-instance-hero__art" :class="{ 'no-icon': !icon }" aria-hidden="true">
 				<img v-if="icon" :src="icon" alt="" />
 			</div>
+			<div class="ouro-instance-hero__shade" aria-hidden="true" />
+			<OuroMark class="ouro-instance-hero__mark" />
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
 			<ConfirmDeleteInstanceModal
 				ref="deleteConfirmModal"
@@ -71,7 +73,7 @@
 				@report="reportSharedInstance"
 			/>
 		</div>
-		<div :class="['px-6', { 'shrink-0': isFixedRender }]">
+		<div :class="['ouro-instance-tabs', { 'shrink-0': isFixedRender }]">
 			<NavTabs :links="tabs" />
 			<InstanceAdmonitions
 				class="mt-4"
@@ -89,7 +91,7 @@
 				@review-update="reviewSharedInstanceUpdate"
 			/>
 		</div>
-		<div :class="['p-6 pt-4', { 'min-h-0 flex-1 overflow-y-auto': isFixedRender }]">
+		<div :class="['ouro-instance-body', { 'min-h-0 flex-1 overflow-y-auto': isFixedRender }]">
 			<RouterView v-slot="{ Component }">
 				<template v-if="Component">
 					<Suspense
@@ -112,12 +114,12 @@ import {
 	EditIcon,
 	FolderOpenIcon,
 	GlobeIcon,
+	HistoryIcon,
 	ImageIcon,
 	PlayIcon,
 	PlusIcon,
 	StopCircleIcon,
 	TerminalSquareIcon,
-	HistoryIcon,
 	UserPlusIcon,
 } from '@modrinth/assets'
 import {
@@ -135,12 +137,12 @@ import { useOnline } from '@vueuse/core'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed, type ComputedRef, onUnmounted, ref, shallowRef, watch } from 'vue'
-
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 
 import ExportModal from '@/components/ui/ExportModal.vue'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
 import UpdateToPlayModal from '@/components/ui/modal/UpdateToPlayModal.vue'
+import OuroMark from '@/components/ui/OuroMark.vue'
 import SharedInstanceInstallModal from '@/components/ui/shared-instances/shared-instance-install-modal/index.vue'
 import SharedInstanceUpdateModal from '@/components/ui/shared-instances/SharedInstanceUpdateModal.vue'
 import { useAppEvent } from '@/composables/use-app-event'
@@ -1027,84 +1029,87 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Ouro: instance header as a hero banner with the instance art glowing behind it */
+/* Ouro (Bloom): full-width hero; the top bar floats over it. */
 .ouro-instance-hero {
 	position: relative;
-	margin: 1rem 1.25rem 0.5rem;
-	padding: 1.75rem 1.75rem 1.5rem;
-	border-radius: 28px;
-	border: 1px solid var(--ouro-card-border, rgba(255, 255, 255, 0.08));
-	box-shadow: var(--ouro-card-shadow);
+	display: flex;
+	align-items: flex-end;
+	min-height: 19rem;
+	padding: 5rem 3.5rem 2rem;
 	overflow: hidden;
 	isolation: isolate;
-	animation: ouro-hero-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ouro-instance-hero__art {
 	position: absolute;
-	inset: -30px;
-	z-index: -1;
+	inset: -60px;
+	z-index: -2;
 }
 
 .ouro-instance-hero__art img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	filter: blur(36px) saturate(1.5) brightness(0.55);
-	transform: scale(1.2);
+	filter: blur(36px) saturate(1.5) brightness(0.8);
+	transform: scale(1.15);
 }
 
 .ouro-instance-hero__art.no-icon {
 	background:
-		radial-gradient(70% 90% at 85% 10%, rgba(255, 255, 255, 0.07), transparent 60%),
-		linear-gradient(160deg, #0b0b0e, #121217 60%, #18181f);
+		radial-gradient(
+			60% 70% at 75% 30%,
+			rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.2),
+			transparent 70%
+		),
+		linear-gradient(160deg, #0b0c0b, #131513 55%, #1a1d1a);
 }
 
-.ouro-instance-hero__art::after {
-	content: '';
+.ouro-instance-hero__shade {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.15));
+	z-index: -1;
+	background:
+		linear-gradient(
+			0deg,
+			#000 0%,
+			rgba(0, 0, 0, 0.8) 20%,
+			rgba(0, 0, 0, 0.3) 60%,
+			rgba(0, 0, 0, 0.35) 100%
+		),
+		linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 70%);
 }
 
-.ouro-instance-hero :deep(h1) {
-	font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-	font-weight: 800;
-	letter-spacing: -0.02em;
+.ouro-instance-hero__mark {
+	position: absolute;
+	z-index: -1;
+	right: -5rem;
+	top: -4rem;
+	width: 26rem;
+	height: 26rem;
+	opacity: 0.05;
+	pointer-events: none;
 }
 
-.ouro-instance-hero :deep(.avatar) {
-	/* no plate/outline behind the instance icon; shadow follows the icon's shape */
-	background: transparent !important;
-	outline: none !important;
-	box-shadow: none !important;
-	padding: 0 !important;
-	filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+.ouro-instance-tabs {
+	padding: 0.25rem 3.5rem 0;
+	/* active tab: white pill, like the top bar */
+	--color-button-bg-selected: #f7f7f8;
+	--color-button-text-selected: #000;
 }
 
-.ouro-instance-hero :deep(.avatar),
-.ouro-instance-hero :deep(img[alt]) {
-	transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+.ouro-instance-tabs :deep(nav) {
+	background: rgba(20, 20, 22, 0.6);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	box-shadow: none;
 }
 
-.ouro-instance-hero:hover :deep(.avatar) {
-	transform: scale(1.04);
-}
-
-@keyframes ouro-hero-in {
-	from {
-		opacity: 0;
-		transform: translateY(18px) scale(0.97);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
+.ouro-instance-body {
+	padding: 1.25rem 3.5rem 3rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ouro-instance-hero {
-		animation: none;
+	.ouro-instance-hero__art img {
+		transition: none;
 	}
 }
 </style>

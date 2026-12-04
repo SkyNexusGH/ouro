@@ -1,39 +1,25 @@
 <template>
-	<PageHeader :title="instance.name" :divider="false" :bottom-padding="false">
-		<template #leading>
-			<Avatar
-				:src="iconSrc"
-				:alt="instance.name"
-				size="64px"
-				:tint-by="instance.id"
-				pad-transparent-corners
-			/>
-		</template>
+	<div class="ih">
+		<img v-if="iconSrc" :src="iconSrc" :alt="instance.name" class="ih-icon" />
+		<div v-else class="ih-icon ih-icon--empty" aria-hidden="true">
+			{{ instance.name.slice(0, 2).toUpperCase() }}
+		</div>
 
-		<template
-			v-if="instance.launch_blocked || (instance.shared_instance && !instance.quarantined)"
-			#badges
-		>
-			<PageHeaderBadgeItem
-				v-if="instance.launch_blocked"
-				:icon="LockIcon"
-				aria-label="Locked instance information"
-				class="!border-orange !bg-highlight-orange !text-orange"
-			>
-				Locked
-			</PageHeaderBadgeItem>
-			<PageHeaderBadgeItem
-				v-else
-				:tooltip="sharedInstanceTooltip"
-				aria-label="Shared instance information"
-				class="!border-blue !bg-highlight-blue !text-blue"
-			>
-				Shared
-				<UnknownIcon class="block size-4 shrink-0 text-current" aria-hidden="true" />
-			</PageHeaderBadgeItem>
-		</template>
-
-		<template #metadata>
+		<div class="ih-main">
+			<div class="ih-eyebrow">
+				<span>{{ loaderLabel }}</span>
+				<span v-if="instance.launch_blocked" class="ih-badge ih-badge--orange">
+					<LockIcon aria-hidden="true" /> Locked
+				</span>
+				<span
+					v-else-if="instance.shared_instance && !instance.quarantined"
+					v-tooltip="sharedInstanceTooltip"
+					class="ih-badge ih-badge--blue"
+				>
+					Shared <UnknownIcon aria-hidden="true" />
+				</span>
+			</div>
+			<h1>{{ instance.name }}</h1>
 			<InstanceHeaderServerMetadata
 				v-if="isServerInstance"
 				:loading-server-ping="loadingServerPing"
@@ -45,135 +31,96 @@
 				:show-instance-play-time="showInstancePlayTime"
 				:playtime-label="playtimeLabel ?? formatMessage(messages.neverPlayed)"
 			/>
-			<PageHeaderMetadata v-else>
-				<PageHeaderMetadataItem
-					:icon="TagIcon"
-					:icon-props="{ tag: loaderDisplayName, enforceType: 'loader' }"
-					tooltip="Mod loader and Minecraft version"
-				>
-					{{ loaderLabel }}
-				</PageHeaderMetadataItem>
-				<PageHeaderMetadataItem
-					v-if="showInstancePlayTime && playtimeLabel"
-					:icon="TimerIcon"
-					tooltip="Total playtime"
-				>
-					{{ playtimeLabel }}
-				</PageHeaderMetadataItem>
-				<PageHeaderMetadataTimeItem
-					v-if="instance.last_played"
-					:icon="ClockIcon"
-					:date="instance.last_played"
-					:label="formatMessage(messages.lastPlayed)"
-				/>
-				<PageHeaderMetadataItem v-else :icon="ClockIcon" tooltip="Last played">
-					{{ formatMessage(messages.neverPlayed) }}
-				</PageHeaderMetadataItem>
-			</PageHeaderMetadata>
-		</template>
-
-		<template #actions>
-			<PageHeaderActions>
-				<Button
-					v-if="playing"
-					type="colored"
-					color="red"
-					size="xl"
-					native-type="button"
-					:disabled="stopping"
-					@click="emit('stop')"
-				>
-					<StopCircleIcon />
+			<div v-else class="ih-meta">
+				<span v-if="showInstancePlayTime && playtimeLabel" class="ih-chip">
+					<TimerIcon aria-hidden="true" /> {{ playtimeLabel }} played
+				</span>
+				<span class="ih-chip">
+					<ClockIcon aria-hidden="true" />
 					{{
-						stopping ? formatMessage(messages.stopping) : formatMessage(commonMessages.stopButton)
+						instance.last_played
+							? `${formatMessage(messages.lastPlayed)} ${dayjs(instance.last_played).fromNow()}`
+							: formatMessage(messages.neverPlayed)
 					}}
-				</Button>
-				<Button
-					v-else-if="isInstalling"
-					type="colored"
-					color="brand"
-					size="xl"
-					native-type="button"
-					disabled
-				>
-					{{ formatMessage(commonMessages.installingLabel) }}
-				</Button>
-				<Button
-					v-else-if="instance.launch_blocked"
-					v-tooltip="formatMessage(messages.lockedPlayTooltip)"
-					type="colored"
-					color="brand"
-					size="xl"
-					native-type="button"
-					disabled
-				>
-					<PlayIcon />
-					{{ formatMessage(commonMessages.playButton) }}
-				</Button>
-				<Button
-					v-else-if="instance.install_stage !== 'installed'"
-					type="colored"
-					color="brand"
-					size="xl"
-					native-type="button"
-					@click="emit('repair')"
-				>
-					<DownloadIcon />
-					{{ formatMessage(messages.repair) }}
-				</Button>
-				<SplitButton
-					v-else-if="!loading && isServerInstance"
-					type="colored"
-					color="brand"
-					size="xl"
-					:options="serverPlayOptions"
-					:menu-label="formatMessage(messages.launchInstance)"
-					@click="emit('playServer')"
-				>
-					<PlayIcon />
-					{{ formatMessage(commonMessages.playButton) }}
-				</SplitButton>
-				<Button
-					v-else-if="!loading"
-					type="colored"
-					color="brand"
-					size="xl"
-					native-type="button"
-					@click="emit('play')"
-				>
-					<PlayIcon />
-					{{ formatMessage(commonMessages.playButton) }}
-				</Button>
-				<Button v-else type="colored" color="brand" size="xl" native-type="button" disabled>{{
-					formatMessage(messages.starting)
-				}}</Button>
+				</span>
+			</div>
+		</div>
 
-				<IconButton
-					v-tooltip="formatMessage(messages.instanceSettings)"
-					size="xl"
-					:label="formatMessage(messages.instanceSettings)"
-					native-type="button"
-					@click="emit('settings')"
-				>
-					<SettingsIcon />
-				</IconButton>
-				<TeleportOverflowMenu
-					type="quiet"
-					size="xl"
-					:label="formatMessage(messages.moreActions)"
-					:tooltip="formatMessage(messages.moreActions)"
-					:options="moreActions"
-				>
-					<MoreVerticalIcon />
-				</TeleportOverflowMenu>
-			</PageHeaderActions>
-		</template>
-	</PageHeader>
+		<div class="ih-actions">
+			<button
+				v-if="playing"
+				class="ih-play ih-play--stop"
+				:disabled="stopping"
+				@click="emit('stop')"
+			>
+				<StopCircleIcon aria-hidden="true" />
+				{{ stopping ? formatMessage(messages.stopping) : formatMessage(commonMessages.stopButton) }}
+			</button>
+			<button v-else-if="isInstalling" class="ih-play" disabled>
+				{{ formatMessage(commonMessages.installingLabel) }}
+			</button>
+			<button
+				v-else-if="instance.launch_blocked"
+				v-tooltip="formatMessage(messages.lockedPlayTooltip)"
+				class="ih-play"
+				disabled
+			>
+				<PlayIcon aria-hidden="true" />
+				{{ formatMessage(commonMessages.playButton) }}
+			</button>
+			<button
+				v-else-if="instance.install_stage !== 'installed'"
+				class="ih-play"
+				@click="emit('repair')"
+			>
+				<DownloadIcon aria-hidden="true" />
+				{{ formatMessage(messages.repair) }}
+			</button>
+			<button
+				v-else-if="!loading"
+				class="ih-play"
+				@click="emit(isServerInstance ? 'playServer' : 'play')"
+			>
+				<PlayIcon aria-hidden="true" />
+				{{ formatMessage(commonMessages.playButton) }}
+			</button>
+			<button v-else class="ih-play" disabled>{{ formatMessage(messages.starting) }}</button>
+
+			<button
+				v-if="isServerInstance && !playing && !loading"
+				v-tooltip="formatMessage(messages.launchInstance)"
+				class="ih-round"
+				:aria-label="formatMessage(messages.launchInstance)"
+				@click="emit('play')"
+			>
+				<BoxIcon aria-hidden="true" />
+			</button>
+			<button
+				v-tooltip="formatMessage(messages.instanceSettings)"
+				class="ih-round"
+				:aria-label="formatMessage(messages.instanceSettings)"
+				@click="emit('settings')"
+			>
+				<SettingsIcon aria-hidden="true" />
+			</button>
+			<TeleportOverflowMenu
+				class="ih-more"
+				type="quiet"
+				size="xl"
+				:label="formatMessage(messages.moreActions)"
+				:tooltip="formatMessage(messages.moreActions)"
+				:options="moreActions"
+			>
+				<MoreVerticalIcon />
+			</TeleportOverflowMenu>
+		</div>
+	</div>
 </template>
 
 <script setup lang="ts">
 import type { Labrinth, SharedInstances } from '@modrinth/api-client'
 import {
+	BoxIcon,
 	ClockIcon,
 	DownloadIcon,
 	ExternalIcon,
@@ -190,23 +137,17 @@ import {
 	TimerIcon,
 	UnknownIcon,
 } from '@modrinth/assets'
-import { Button, IconButton, SplitButton, TeleportOverflowMenu } from '@modrinth/ui'
 import {
-	Avatar,
 	type ButtonMenuOption,
 	commonMessages,
 	defineMessages,
 	formatLoaderLabel,
-	PageHeader,
-	PageHeaderActions,
-	PageHeaderBadgeItem,
-	PageHeaderMetadata,
-	PageHeaderMetadataItem,
-	PageHeaderMetadataTimeItem,
 	type ServerLoader,
-	TagIcon,
+	TeleportOverflowMenu,
 	useVIntl,
 } from '@modrinth/ui'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
 import { computed } from 'vue'
 
 import { libraryInstanceMessages } from '@/features/library/messages'
@@ -324,6 +265,8 @@ const emit = defineEmits<{
 	report: [event?: MouseEvent]
 }>()
 
+dayjs.extend(relativeTime)
+
 const installingStages = ['installing', 'pack_installing', 'minecraft_installing']
 
 const { formatMessage } = useVIntl()
@@ -359,14 +302,6 @@ const playtimeLabel = computed(() => {
 
 	return `${seconds} second${seconds === 1 ? '' : 's'}`
 })
-const serverPlayOptions = computed<ButtonMenuOption[]>(() => [
-	{
-		id: 'launch_instance',
-		label: formatMessage(messages.launchInstance),
-		icon: PlayIcon,
-		action: () => emit('play'),
-	},
-])
 const moreActions = computed<ButtonMenuOption[]>(() => {
 	const actions: ButtonMenuOption[] = [
 		{
@@ -429,3 +364,189 @@ const moreActions = computed<ButtonMenuOption[]>(() => {
 	return actions
 })
 </script>
+
+<style scoped>
+.ih {
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	display: flex;
+	align-items: flex-end;
+	gap: 1.6rem;
+	width: 100%;
+}
+
+.ih-icon {
+	flex: none;
+	width: 7.5rem;
+	height: 7.5rem;
+	border-radius: 1.6rem;
+	object-fit: cover;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.55));
+}
+
+.ih-icon--empty {
+	display: grid;
+	place-items: center;
+	font-size: 2.2rem;
+	font-weight: 800;
+	color: #000;
+	background: linear-gradient(160deg, var(--ouro-lime, #4dff00), var(--ouro-lime-pale, #d8ffa8));
+}
+
+.ih-main {
+	min-width: 0;
+	flex: 1;
+}
+
+.ih-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--color-text-tertiary, #85858f);
+}
+
+.ih-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	letter-spacing: 0.04em;
+	text-transform: none;
+	font-size: 0.75rem;
+}
+
+.ih-badge svg {
+	width: 0.85rem;
+	height: 0.85rem;
+}
+
+.ih-badge--orange {
+	background: rgba(255, 170, 60, 0.14);
+	color: var(--color-orange, #ffaa3c);
+}
+
+.ih-badge--blue {
+	background: rgba(90, 160, 255, 0.14);
+	color: var(--color-blue, #5aa0ff);
+}
+
+h1 {
+	margin: 0.4rem 0 0.7rem;
+	font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+	line-height: 1;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	color: var(--color-contrast);
+	overflow-wrap: anywhere;
+}
+
+.ih-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.ih-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	height: 1.9rem;
+	padding: 0 0.75rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--color-secondary);
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ih-chip svg {
+	width: 0.9rem;
+	height: 0.9rem;
+}
+
+.ih-actions {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.ih-play {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	height: 3.4rem;
+	padding: 0 2rem;
+	border: none;
+	border-radius: 999px;
+	font-size: 1rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #000;
+	background: #f7f7f8;
+	cursor: pointer;
+	transition: box-shadow 0.25s var(--ease);
+}
+
+.ih-play svg {
+	width: 18px;
+	height: 18px;
+}
+
+.ih-play:hover:not(:disabled) {
+	box-shadow: 0 0 0 5px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.25);
+}
+
+.ih-play:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.ih-play--stop {
+	background: var(--color-red, #ff496e);
+}
+
+.ih-round,
+.ih-more :deep(button) {
+	display: grid;
+	place-items: center;
+	width: 3.4rem !important;
+	height: 3.4rem !important;
+	padding: 0 !important;
+	border-radius: 999px !important;
+	color: var(--color-contrast) !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	backdrop-filter: blur(8px);
+	cursor: pointer;
+	transition: background 0.2s var(--ease);
+}
+
+.ih-round:hover,
+.ih-more :deep(button:hover) {
+	background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.ih-round svg,
+.ih-more :deep(svg) {
+	width: 19px;
+	height: 19px;
+}
+
+@media (max-width: 900px) {
+	.ih {
+		flex-wrap: wrap;
+	}
+	.ih-icon {
+		width: 5rem;
+		height: 5rem;
+	}
+}
+</style>
