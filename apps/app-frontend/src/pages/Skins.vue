@@ -27,6 +27,7 @@ import { computedAsync } from '@vueuse/core'
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 
 import EarsModIcon from '@/assets/skins/ears-mod.png'
+import OuroMark from '@/components/ui/OuroMark.vue'
 import EditSkinModal from '@/components/ui/skin/EditSkinModal.vue'
 import SkinFinder from '@/components/ui/skin/SkinFinder.vue'
 import VirtualSkinSectionList from '@/components/ui/skin/VirtualSkinSectionList.vue'
@@ -1101,184 +1102,188 @@ await loadSkins()
 		@proceed="deleteSkin"
 	/>
 
-	<div class="skin-layout box-border grow p-4" :class="{ 'pb-40': !currentUser }">
-		<div class="sticky top-6 self-start p-2 pt-0">
-			<h1 class="m-0 text-2xl font-bold flex items-center gap-2">
-				{{ formatMessage(appMessages.skinSelectorLabel) }}
-			</h1>
-			<div
-				class="ml-5 mt-4 flex h-[calc(80vh-1rem)] items-center justify-center max-[700px]:h-[calc(50vh-1rem)]"
-			>
-				<SkinPreviewRenderer
-					:cape-src="capeTexture"
-					:texture-src="skinTexture || ''"
-					:ears-texture-src="selectedSkin?.texture"
-					:ears-loader="getSkinEars"
-					:variant="skinVariant"
-					:nametag="skinNametag"
-					:initial-rotation="Math.PI / 8"
-					:ears-enabled="earsFeaturesEnabled"
-					@ears-features-detected="selectedSkinHasEarsFeatures = $event"
+	<div class="skins-page box-border grow" :class="{ 'pb-40': !currentUser }">
+		<header class="skins-head">
+			<div class="eyebrow">Wardrobe</div>
+			<h1>{{ formatMessage(appMessages.skinSelectorLabel) }}</h1>
+		</header>
+		<div class="skin-layout">
+			<div class="skin-stage sticky top-6 self-start">
+				<OuroMark class="skin-stage__mark" />
+				<div
+					class="relative flex h-[calc(80vh-6rem)] items-center justify-center max-[700px]:h-[calc(50vh-1rem)]"
 				>
-					<template v-if="hasPendingSkinChange" #nametag-badge>
-						<div
-							class="flex items-center justify-center gap-1.5 rounded-full border border-solid border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
-						>
-							<EyeIcon class="size-5 shrink-0" />
-							{{ formatMessage(messages.previewingBadge) }}
-						</div>
-					</template>
-					<template #subtitle>
-						<div
-							class="skin-preview-subtitle flex w-full flex-col items-center gap-6"
-							:class="{ 'has-ears-features': selectedSkinHasEarsFeatures }"
-						>
+					<SkinPreviewRenderer
+						:cape-src="capeTexture"
+						:texture-src="skinTexture || ''"
+						:ears-texture-src="selectedSkin?.texture"
+						:ears-loader="getSkinEars"
+						:variant="skinVariant"
+						:nametag="skinNametag"
+						:initial-rotation="Math.PI / 8"
+						:ears-enabled="earsFeaturesEnabled"
+						@ears-features-detected="selectedSkinHasEarsFeatures = $event"
+					>
+						<template v-if="hasPendingSkinChange" #nametag-badge>
 							<div
-								v-if="hasPendingSkinChange"
-								class="skin-preview-actions flex w-full items-center justify-center gap-1.5"
-								:class="selectedSkinHasEarsFeatures ? 'flex-nowrap' : 'flex-wrap'"
+								class="flex items-center justify-center gap-1.5 rounded-full border border-solid border-brand-blue bg-bg-blue px-3 py-1 text-base font-semibold leading-6 text-brand-blue"
 							>
-								<Button
-									v-tooltip="
-										selectedSkinHasEarsFeatures
-											? formatMessage(commonMessages.resetButton)
-											: undefined
-									"
-									type="base"
-									size="lg"
-									class="skin-preview-action-button"
-									:disabled="isApplyingSkin || isSkinManagementReadOnly"
-									:aria-label="formatMessage(commonMessages.resetButton)"
-									@click="resetSelectedSkin"
-								>
-									<RotateCounterClockwiseIcon />
-									<span class="skin-preview-action-label">
-										{{ formatMessage(commonMessages.resetButton) }}
-									</span>
-								</Button>
-								<Button
-									v-tooltip="
-										!currentUser
-											? formatMessage(messages.demoApplyTooltip)
-											: selectedSkinHasEarsFeatures
-												? formatMessage(messages.applyButton)
-												: undefined
-									"
-									type="colored"
-									color="brand"
-									size="lg"
-									class="skin-preview-action-button"
-									:disabled="!currentUser || isApplyingSkin || isSkinManagementReadOnly"
-									:aria-label="formatMessage(messages.applyButton)"
-									@click="applySelectedSkin"
-								>
-									<SpinnerIcon v-if="isApplyingSkin" class="animate-spin" />
-									<CheckIcon v-else />
-									<span class="skin-preview-action-label">
-										{{ formatMessage(messages.applyButton) }}
-									</span>
-								</Button>
+								<EyeIcon class="size-5 shrink-0" />
+								{{ formatMessage(messages.previewingBadge) }}
 							</div>
-							<Button
-								v-else
-								type="base"
-								size="lg"
-								:disabled="!selectedSkin || isSkinManagementReadOnly"
-								@click="(e: MouseEvent) => selectedSkin && editSkinModal?.show(e, selectedSkin)"
-							>
-								<EditIcon />
-								{{ formatMessage(messages.editSkinButton) }}
-							</Button>
-
+						</template>
+						<template #subtitle>
 							<div
-								v-if="selectedSkinHasEarsFeatures"
-								class="ears-feature-notice box-border flex w-full max-w-[340px] items-center justify-center gap-1.5 px-2"
+								class="skin-preview-subtitle flex w-full flex-col items-center gap-6"
+								:class="{ 'has-ears-features': selectedSkinHasEarsFeatures }"
 							>
-								<div class="ears-feature-copy flex min-w-0 flex-1 items-center gap-1.5">
-									<img
-										:src="EarsModIcon"
-										alt=""
-										class="size-10 shrink-0 rounded-[7px] border border-solid border-surface-5 object-cover"
-									/>
-									<p
-										class="ears-feature-description m-0 min-w-0 flex-1 text-sm font-medium leading-5 text-primary"
+								<div
+									v-if="hasPendingSkinChange"
+									class="skin-preview-actions flex w-full items-center justify-center gap-1.5"
+									:class="selectedSkinHasEarsFeatures ? 'flex-nowrap' : 'flex-wrap'"
+								>
+									<Button
+										v-tooltip="
+											selectedSkinHasEarsFeatures
+												? formatMessage(commonMessages.resetButton)
+												: undefined
+										"
+										type="base"
+										size="lg"
+										class="skin-preview-action-button"
+										:disabled="isApplyingSkin || isSkinManagementReadOnly"
+										:aria-label="formatMessage(commonMessages.resetButton)"
+										@click="resetSelectedSkin"
 									>
-										{{ earsFeatureNoticeParts.before
-										}}<router-link
-											v-if="earsFeatureNoticeParts.hasEarsLink"
-											to="/project/mfzaZK3Z"
-											class="text-inherit underline"
-											>Ears</router-link
-										>{{ earsFeatureNoticeParts.after }}
-									</p>
-									<router-link
-										to="/project/mfzaZK3Z"
-										class="ears-feature-compact-label hidden min-w-0 flex-1 text-sm font-medium leading-5 text-primary underline"
-										>Ears</router-link
+										<RotateCounterClockwiseIcon />
+										<span class="skin-preview-action-label">
+											{{ formatMessage(commonMessages.resetButton) }}
+										</span>
+									</Button>
+									<Button
+										v-tooltip="
+											!currentUser
+												? formatMessage(messages.demoApplyTooltip)
+												: selectedSkinHasEarsFeatures
+													? formatMessage(messages.applyButton)
+													: undefined
+										"
+										type="colored"
+										color="brand"
+										size="lg"
+										class="skin-preview-action-button"
+										:disabled="!currentUser || isApplyingSkin || isSkinManagementReadOnly"
+										:aria-label="formatMessage(messages.applyButton)"
+										@click="applySelectedSkin"
 									>
+										<SpinnerIcon v-if="isApplyingSkin" class="animate-spin" />
+										<CheckIcon v-else />
+										<span class="skin-preview-action-label">
+											{{ formatMessage(messages.applyButton) }}
+										</span>
+									</Button>
 								</div>
 								<Button
-									type="outlined"
+									v-else
+									type="base"
 									size="lg"
-									class="ears-feature-toggle-button shadow-md"
-									:aria-pressed="earsFeaturesEnabled"
-									:aria-label="
-										formatMessage(
-											earsFeaturesEnabled
-												? messages.toggleEarsFeaturesOff
-												: messages.toggleEarsFeaturesOn,
-										)
-									"
-									@click="earsFeaturesEnabled = !earsFeaturesEnabled"
+									:disabled="!selectedSkin || isSkinManagementReadOnly"
+									@click="(e: MouseEvent) => selectedSkin && editSkinModal?.show(e, selectedSkin)"
 								>
-									{{
-										formatMessage(
-											earsFeaturesEnabled
-												? messages.toggleEarsFeaturesOff
-												: messages.toggleEarsFeaturesOn,
-										)
-									}}
+									<EditIcon />
+									{{ formatMessage(messages.editSkinButton) }}
 								</Button>
-								<Toggle
-									v-model="earsFeaturesEnabled"
-									v-tooltip="
-										formatMessage(
-											earsFeaturesEnabled
-												? messages.toggleEarsFeaturesOff
-												: messages.toggleEarsFeaturesOn,
-										)
-									"
-									small
-									class="ears-feature-toggle-switch"
-								/>
-							</div>
-						</div>
-					</template>
-				</SkinPreviewRenderer>
-			</div>
-		</div>
 
-		<div class="pt-2">
-			<SkinFinder :disabled="isSkinManagementReadOnly" @add="addFoundSkin" />
-			<VirtualSkinSectionList
-				ref="skinSectionList"
-				:saved-skins="savedSkins"
-				:default-skin-sections="defaultSkinSections"
-				:capes="capes"
-				:is-skin-selected="isSkinSelected"
-				:is-skin-active="isSkinActive"
-				:is-add-skin-button-drag-active="isAddSkinButtonDragActive"
-				:read-only="isSkinManagementReadOnly"
-				@select="changeSkin"
-				@edit="(skin, event) => editSkinModal?.show(event, skin)"
-				@delete="confirmDeleteSkin"
-				@reorder-saved-skins="reorderSavedSkins"
-				@add-skin="openAddSkinFileBrowser"
-				@add-skin-dragenter="onAddSkinDragOver"
-				@add-skin-dragover="onAddSkinDragOver"
-				@add-skin-dragleave="onAddSkinDragLeave"
-				@add-skin-drop="onAddSkinDrop"
-			/>
+								<div
+									v-if="selectedSkinHasEarsFeatures"
+									class="ears-feature-notice box-border flex w-full max-w-[340px] items-center justify-center gap-1.5 px-2"
+								>
+									<div class="ears-feature-copy flex min-w-0 flex-1 items-center gap-1.5">
+										<img
+											:src="EarsModIcon"
+											alt=""
+											class="size-10 shrink-0 rounded-[7px] border border-solid border-surface-5 object-cover"
+										/>
+										<p
+											class="ears-feature-description m-0 min-w-0 flex-1 text-sm font-medium leading-5 text-primary"
+										>
+											{{ earsFeatureNoticeParts.before
+											}}<router-link
+												v-if="earsFeatureNoticeParts.hasEarsLink"
+												to="/project/mfzaZK3Z"
+												class="text-inherit underline"
+												>Ears</router-link
+											>{{ earsFeatureNoticeParts.after }}
+										</p>
+										<router-link
+											to="/project/mfzaZK3Z"
+											class="ears-feature-compact-label hidden min-w-0 flex-1 text-sm font-medium leading-5 text-primary underline"
+											>Ears</router-link
+										>
+									</div>
+									<Button
+										type="outlined"
+										size="lg"
+										class="ears-feature-toggle-button shadow-md"
+										:aria-pressed="earsFeaturesEnabled"
+										:aria-label="
+											formatMessage(
+												earsFeaturesEnabled
+													? messages.toggleEarsFeaturesOff
+													: messages.toggleEarsFeaturesOn,
+											)
+										"
+										@click="earsFeaturesEnabled = !earsFeaturesEnabled"
+									>
+										{{
+											formatMessage(
+												earsFeaturesEnabled
+													? messages.toggleEarsFeaturesOff
+													: messages.toggleEarsFeaturesOn,
+											)
+										}}
+									</Button>
+									<Toggle
+										v-model="earsFeaturesEnabled"
+										v-tooltip="
+											formatMessage(
+												earsFeaturesEnabled
+													? messages.toggleEarsFeaturesOff
+													: messages.toggleEarsFeaturesOn,
+											)
+										"
+										small
+										class="ears-feature-toggle-switch"
+									/>
+								</div>
+							</div>
+						</template>
+					</SkinPreviewRenderer>
+				</div>
+			</div>
+
+			<div class="pt-2">
+				<SkinFinder :disabled="isSkinManagementReadOnly" @add="addFoundSkin" />
+				<VirtualSkinSectionList
+					ref="skinSectionList"
+					:saved-skins="savedSkins"
+					:default-skin-sections="defaultSkinSections"
+					:capes="capes"
+					:is-skin-selected="isSkinSelected"
+					:is-skin-active="isSkinActive"
+					:is-add-skin-button-drag-active="isAddSkinButtonDragActive"
+					:read-only="isSkinManagementReadOnly"
+					@select="changeSkin"
+					@edit="(skin, event) => editSkinModal?.show(event, skin)"
+					@delete="confirmDeleteSkin"
+					@reorder-saved-skins="reorderSavedSkins"
+					@add-skin="openAddSkinFileBrowser"
+					@add-skin-dragenter="onAddSkinDragOver"
+					@add-skin-dragover="onAddSkinDragOver"
+					@add-skin-dragleave="onAddSkinDragLeave"
+					@add-skin-drop="onAddSkinDrop"
+				/>
+			</div>
 		</div>
 	</div>
 
@@ -1358,10 +1363,74 @@ await loadSkins()
 	}
 }
 
+.skins-page {
+	padding: 1.75rem 3.5rem 3rem;
+}
+
+.skins-head {
+	margin-bottom: 1.25rem;
+
+	.eyebrow {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--color-text-tertiary, #85858f);
+	}
+
+	h1 {
+		margin: 0.3rem 0 0;
+		font-size: 2.1rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		color: var(--color-contrast);
+	}
+}
+
+/* The 3D preview stands on a lit stage. */
+.skin-stage {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	padding: 1rem 1rem 1.5rem;
+	border-radius: 28px;
+	border: 1px solid rgba(255, 255, 255, 0.07);
+	background:
+		radial-gradient(
+			55% 40% at 50% 88%,
+			rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.16),
+			transparent 70%
+		),
+		radial-gradient(70% 60% at 50% 35%, rgba(255, 255, 255, 0.05), transparent 70%),
+		linear-gradient(180deg, #0d0e0d, #050605);
+}
+
+.skin-stage__mark {
+	position: absolute;
+	z-index: -1;
+	left: 50%;
+	top: 46%;
+	width: 26rem;
+	height: 26rem;
+	translate: -50% -50%;
+	opacity: 0.05;
+	pointer-events: none;
+}
+
+/* Bloom buttons under the preview: pills, white for the main action. */
+.skin-stage :deep(.skin-preview-subtitle button) {
+	border-radius: 999px !important;
+}
+
+.skin-stage :deep(.skin-preview-actions button:last-child) {
+	background: #f7f7f8 !important;
+	color: #000 !important;
+}
+
 .skin-layout {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-	gap: 2.5rem;
+	gap: 2rem;
 
 	@media (max-width: 700px) {
 		grid-template-columns: 1fr;
