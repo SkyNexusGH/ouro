@@ -52,11 +52,6 @@ async function onPlay(event: MouseEvent) {
 
 <template>
 	<section class="hero" :aria-label="`Selected instance: ${instance.name}`">
-		<Transition name="art-fade">
-			<div :key="instance.id" class="hero-art" :class="{ 'no-icon': !iconUrl }">
-				<img v-if="iconUrl" :src="iconUrl" alt="" />
-			</div>
-		</Transition>
 		<div class="shade" />
 		<OuroMark class="watermark" />
 
@@ -107,43 +102,14 @@ async function onPlay(event: MouseEvent) {
 	isolation: isolate;
 }
 
-.hero-art {
-	position: absolute;
-	inset: -60px;
-	z-index: -3;
-}
-
-.hero-art img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	filter: blur(36px) saturate(1.5) brightness(0.8);
-	transform: scale(1.15);
-}
-
-.hero-art.no-icon {
-	background:
-		radial-gradient(
-			60% 70% at 75% 30%,
-			rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.22),
-			transparent 70%
-		),
-		linear-gradient(160deg, #0b0c0b, #131513 55%, #1a1d1a);
-}
-
+/* The artwork itself is the page-wide backdrop (no box, so no edges);
+   this only darkens the left side so the title stays readable. */
 .shade {
 	position: absolute;
 	inset: 0;
 	z-index: -2;
-	background:
-		linear-gradient(
-			0deg,
-			#000 0%,
-			rgba(0, 0, 0, 0.8) 20%,
-			rgba(0, 0, 0, 0.3) 60%,
-			rgba(0, 0, 0, 0.35) 100%
-		),
-		linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 60%);
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 65%);
+	mask-image: linear-gradient(180deg, #000 55%, transparent);
 }
 
 .watermark {
@@ -155,6 +121,7 @@ async function onPlay(event: MouseEvent) {
 	height: 34rem;
 	opacity: 0.05;
 	pointer-events: none;
+	mask-image: linear-gradient(180deg, #000 40%, transparent 85%);
 }
 
 .watermark :deep(svg) {
@@ -299,16 +266,6 @@ p {
 	color: var(--color-text-tertiary, #85858f);
 }
 
-.art-fade-enter-active,
-.art-fade-leave-active {
-	transition: opacity 0.6s var(--ease);
-}
-
-.art-fade-enter-from,
-.art-fade-leave-to {
-	opacity: 0;
-}
-
 @media (max-width: 900px) {
 	.stats {
 		display: none;
@@ -319,8 +276,6 @@ p {
 	.hero-body {
 		animation: none;
 	}
-	.art-fade-enter-active,
-	.art-fade-leave-active,
 	.play,
 	.ghost {
 		transition: none;

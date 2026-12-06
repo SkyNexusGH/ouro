@@ -4,9 +4,6 @@
 			:class="['ouro-instance-hero', { 'shrink-0': isFixedRender }]"
 			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
 		>
-			<div class="ouro-instance-hero__art" :class="{ 'no-icon': !icon }" aria-hidden="true">
-				<img v-if="icon" :src="icon" alt="" />
-			</div>
 			<div class="ouro-instance-hero__shade" aria-hidden="true" />
 			<OuroMark class="ouro-instance-hero__mark" />
 			<ExportModal v-if="!instance.quarantined" ref="exportModal" :instance="instance" />
@@ -143,6 +140,7 @@ import ExportModal from '@/components/ui/ExportModal.vue'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
 import UpdateToPlayModal from '@/components/ui/modal/UpdateToPlayModal.vue'
 import OuroMark from '@/components/ui/OuroMark.vue'
+import { setBackdropImage } from '@/helpers/ouro-backdrop'
 import SharedInstanceInstallModal from '@/components/ui/shared-instances/shared-instance-install-modal/index.vue'
 import SharedInstanceUpdateModal from '@/components/ui/shared-instances/SharedInstanceUpdateModal.vue'
 import { useAppEvent } from '@/composables/use-app-event'
@@ -1014,6 +1012,8 @@ useAppEvent('process', (event) => {
 })
 
 const icon = computed(() => getInstanceIconUrl(instance.value?.icon_path))
+// The instance art glows behind the whole page (same as Home).
+watch(icon, (url) => setBackdropImage(url), { immediate: true })
 
 const timePlayed = computed(() => {
 	return instance.value
@@ -1040,43 +1040,12 @@ onUnmounted(() => {
 	isolation: isolate;
 }
 
-.ouro-instance-hero__art {
-	position: absolute;
-	inset: -60px;
-	z-index: -2;
-}
-
-.ouro-instance-hero__art img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	filter: blur(36px) saturate(1.5) brightness(0.8);
-	transform: scale(1.15);
-}
-
-.ouro-instance-hero__art.no-icon {
-	background:
-		radial-gradient(
-			60% 70% at 75% 30%,
-			rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.2),
-			transparent 70%
-		),
-		linear-gradient(160deg, #0b0c0b, #131513 55%, #1a1d1a);
-}
-
 .ouro-instance-hero__shade {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background:
-		linear-gradient(
-			0deg,
-			#000 0%,
-			rgba(0, 0, 0, 0.8) 20%,
-			rgba(0, 0, 0, 0.3) 60%,
-			rgba(0, 0, 0, 0.35) 100%
-		),
-		linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 70%);
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 70%);
+	mask-image: linear-gradient(180deg, #000 55%, transparent);
 }
 
 .ouro-instance-hero__mark {
@@ -1088,6 +1057,7 @@ onUnmounted(() => {
 	height: 26rem;
 	opacity: 0.05;
 	pointer-events: none;
+	mask-image: linear-gradient(180deg, #000 40%, transparent 85%);
 }
 
 .ouro-instance-tabs {
@@ -1108,8 +1078,5 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ouro-instance-hero__art img {
-		transition: none;
-	}
 }
 </style>

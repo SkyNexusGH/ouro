@@ -10,8 +10,8 @@ const route = useRoute()
 const image = computed(() => {
 	if (backgroundMode.value === 'none') return null
 	if (backgroundMode.value === 'image') return customBackgroundUrl.value
-	// The blurred instance-art glow is only shown on Home.
-	return route.path === '/' ? backdropImage.value : null
+	// The blurred instance-art glow is shown on Home and instance pages (behind their hero).
+	return route.path === '/' || route.path.startsWith('/instance/') ? backdropImage.value : null
 })
 const isCustom = computed(() => backgroundMode.value === 'image' && !!customBackgroundUrl.value)
 </script>
@@ -41,8 +41,8 @@ img {
 	width: 120%;
 	height: 120%;
 	object-fit: cover;
-	filter: blur(70px) saturate(1.4);
-	opacity: 0.32;
+	filter: blur(48px) saturate(1.4) brightness(0.9);
+	opacity: 0.75;
 }
 
 /* A custom background is shown sharper and stronger than the instance-art glow. */
@@ -57,7 +57,13 @@ img.custom {
 .fade {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, #000 70%);
+	background: linear-gradient(
+		180deg,
+		rgba(0, 0, 0, 0.15) 0%,
+		rgba(0, 0, 0, 0.45) 30%,
+		rgba(0, 0, 0, 0.9) 55%,
+		#000 75%
+	);
 }
 
 .fade.custom {
