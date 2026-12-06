@@ -30,16 +30,6 @@ defineProps<{
 
 <style scoped>
 .tile {
-	--notch: polygon(
-		14px 0,
-		calc(100% - 14px) 0,
-		100% 14px,
-		100% calc(100% - 14px),
-		calc(100% - 14px) 100%,
-		14px 100%,
-		0 calc(100% - 14px),
-		0 14px
-	);
 	position: relative;
 	flex: none;
 	width: 13rem;
@@ -47,7 +37,9 @@ defineProps<{
 	padding: 0;
 	border: none;
 	background: #121412;
-	clip-path: var(--notch);
+	border-radius: 18px;
+	overflow: hidden;
+	isolation: isolate;
 	cursor: pointer;
 	text-align: left;
 	transition: filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,7 +50,7 @@ defineProps<{
 }
 
 .tile.on {
-	filter: drop-shadow(0 0 14px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.35));
+	box-shadow: 0 0 18px -4px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.5);
 }
 
 .art {
@@ -134,7 +126,7 @@ small {
 .ring {
 	position: absolute;
 	inset: 0;
-	clip-path: var(--notch);
+	border-radius: inherit;
 	box-shadow: inset 0 0 0 2px transparent;
 	transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 	pointer-events: none;
