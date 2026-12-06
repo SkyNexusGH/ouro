@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon } from '@modrinth/assets'
+import { ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from '@modrinth/assets'
 import { defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -30,6 +30,7 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	goBack: { id: 'app.navigation.go-back', defaultMessage: 'Go back' },
 	goForward: { id: 'app.navigation.go-forward', defaultMessage: 'Go forward' },
+	settings: { id: 'app.navigation.settings', defaultMessage: 'Settings' },
 })
 
 type NavLink = { id: string; label: string; to: string; active: () => boolean }
@@ -124,7 +125,6 @@ defineExpose({ minecraftAccounts })
 			>
 				{{ link.label }}
 			</button>
-			<button @click="emit('openSettings')">Settings</button>
 		</nav>
 
 		<section data-tauri-drag-region class="side right">
@@ -134,6 +134,14 @@ defineExpose({ minecraftAccounts })
 			<Suspense>
 				<AccountsCard ref="accounts" />
 			</Suspense>
+			<button
+				v-tooltip="formatMessage(messages.settings)"
+				class="settings-btn"
+				:aria-label="formatMessage(messages.settings)"
+				@click="emit('openSettings')"
+			>
+				<SettingsIcon aria-hidden="true" />
+			</button>
 			<WindowControls />
 		</section>
 	</div>
@@ -209,6 +217,37 @@ defineExpose({ minecraftAccounts })
 .history svg {
 	width: 1rem;
 	height: 1rem;
+}
+
+.settings-btn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	background: rgba(20, 20, 22, 0.6);
+	color: var(--color-secondary);
+	cursor: pointer;
+	transition:
+		background 0.2s var(--ease),
+		color 0.2s var(--ease);
+}
+
+.settings-btn:hover {
+	background: rgba(255, 255, 255, 0.1);
+	color: var(--color-contrast);
+}
+
+.settings-btn:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
+
+.settings-btn svg {
+	width: 1.05rem;
+	height: 1.05rem;
 }
 
 .pill {
