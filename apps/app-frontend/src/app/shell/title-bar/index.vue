@@ -94,6 +94,9 @@ defineExpose({ minecraftAccounts })
 	>
 		<div data-tauri-drag-region class="side left">
 			<OuroLogo class="ouro-brand shrink-0 pointer-events-none text-[1.7rem]" />
+		</div>
+
+		<div class="center">
 			<div class="history">
 				<button
 					:aria-label="formatMessage(messages.goBack)"
@@ -102,6 +105,19 @@ defineExpose({ minecraftAccounts })
 				>
 					<ChevronLeftIcon aria-hidden="true" />
 				</button>
+			</div>
+			<nav class="pill" aria-label="Main navigation">
+				<button
+					v-for="link in links"
+					:key="link.id"
+					:class="{ on: link.active() }"
+					:aria-current="link.active() ? 'page' : undefined"
+					@click="go(link)"
+				>
+					{{ link.label }}
+				</button>
+			</nav>
+			<div class="history">
 				<button
 					:aria-label="formatMessage(messages.goForward)"
 					:disabled="!canNavigateForward"
@@ -111,18 +127,6 @@ defineExpose({ minecraftAccounts })
 				</button>
 			</div>
 		</div>
-
-		<nav class="pill" aria-label="Main navigation">
-			<button
-				v-for="link in links"
-				:key="link.id"
-				:class="{ on: link.active() }"
-				:aria-current="link.active() ? 'page' : undefined"
-				@click="go(link)"
-			>
-				{{ link.label }}
-			</button>
-		</nav>
 
 		<section data-tauri-drag-region class="side right">
 			<Suspense>
@@ -183,11 +187,11 @@ defineExpose({ minecraftAccounts })
 .history button {
 	display: grid;
 	place-items: center;
-	width: 1.75rem;
-	height: 1.75rem;
+	width: 2.25rem;
+	height: 2.25rem;
 	border-radius: 999px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	background: rgba(20, 20, 22, 0.6);
 	color: var(--color-contrast);
 	cursor: pointer;
 	transition: background 0.2s var(--ease);
@@ -236,6 +240,12 @@ defineExpose({ minecraftAccounts })
 .settings-btn svg {
 	width: 1.05rem;
 	height: 1.05rem;
+}
+
+.center {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 .pill {
