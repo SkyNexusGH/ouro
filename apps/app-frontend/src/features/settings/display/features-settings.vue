@@ -68,28 +68,23 @@ const messages = defineMessages({
 	},
 	sidebarTitle: {
 		id: 'app.features-settings.sidebar.title.ouro',
-		defaultMessage:
-			'Dock',
+		defaultMessage: 'Main menu',
 	},
 	showAllScreenshotsTitle: {
 		id: 'app.features-settings.show-all-screenshots.title.ouro',
-		defaultMessage:
-			'Show Screenshots in the dock',
+		defaultMessage: 'Show Screenshots in the menu',
 	},
 	showAllScreenshotsDescription: {
 		id: 'app.features-settings.show-all-screenshots.description.ouro',
-		defaultMessage:
-			'Add a button to the dock that shows screenshots from all your instances.',
+		defaultMessage: 'Add Screenshots to the top menu, showing screenshots from all your instances.',
 	},
 	showSkinSelectorTitle: {
 		id: 'app.features-settings.show-skin-selector.title.ouro',
-		defaultMessage:
-			'Show Skins in the dock',
+		defaultMessage: 'Show Skins in the menu',
 	},
 	showSkinSelectorDescription: {
 		id: 'app.features-settings.show-skin-selector.description.ouro',
-		defaultMessage:
-			'Add a button to the dock that opens the skin manager.',
+		defaultMessage: 'Add Skins to the top menu.',
 	},
 	quickInstancesTitle: {
 		id: 'app.features-settings.quick-instances.title',
@@ -102,13 +97,11 @@ const messages = defineMessages({
 	},
 	playPageTitle: {
 		id: 'app.features-settings.play-page.title.ouro',
-		defaultMessage:
-			'Home',
+		defaultMessage: 'Home',
 	},
 	showJumpInTitle: {
 		id: 'app.features-settings.show-jump-in.title.ouro',
-		defaultMessage:
-			'Show “Jump back in”',
+		defaultMessage: 'Show “Jump back in”',
 	},
 	showJumpInDescription: {
 		id: 'app.features-settings.show-jump-in.description.ouro',
@@ -346,27 +339,6 @@ onBeforeUnmount(flushQuickInstanceCount)
 					@update:model-value="updateSetting('show_skin_selector_in_sidebar', $event)"
 				/>
 			</div>
-
-		</div>
-	</section>
-
-	<section class="mt-8 border-0 border-t border-solid border-surface-4 pt-6">
-		<h2 class="m-0 text-xl font-semibold text-contrast">
-			{{ formatMessage(messages.playPageTitle) }}
-		</h2>
-		<div class="mt-4 flex items-center justify-between gap-4">
-			<div>
-				<h3 class="m-0 text-lg font-semibold text-contrast">
-					{{ formatMessage(messages.showJumpInTitle) }}
-				</h3>
-				<p class="m-0 mt-1">{{ formatMessage(messages.showJumpInDescription) }}</p>
-			</div>
-			<Toggle
-				id="show-jump-in-section"
-				:model-value="settings.show_jump_in"
-				:aria-label="formatMessage(messages.showJumpInTitle)"
-				@update:model-value="updateSetting('show_jump_in', $event)"
-			/>
 		</div>
 	</section>
 </template>

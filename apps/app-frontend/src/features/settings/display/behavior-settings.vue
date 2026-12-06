@@ -248,20 +248,6 @@ function updateSetting<K extends BehaviorSettingKey>(key: K, value: AppSettings[
 					@update:model-value="updateSetting('refocus_on_game_close', $event)"
 				/>
 			</div>
-
-			<div class="flex items-center justify-between gap-4">
-				<div>
-					<h3 class="m-0 text-lg font-semibold text-contrast">
-						{{ formatMessage(messages.toggleSidebarTitle) }}
-					</h3>
-					<p class="m-0 mt-1">{{ formatMessage(messages.toggleSidebarDescription) }}</p>
-				</div>
-				<Toggle
-					id="toggle-sidebar"
-					:model-value="settings.toggle_sidebar"
-					@update:model-value="updateSetting('toggle_sidebar', $event)"
-				/>
-			</div>
 		</div>
 	</section>
 
