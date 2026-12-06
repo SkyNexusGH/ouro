@@ -2105,15 +2105,12 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	>
 		<OuroBackdrop />
 		<div class="app-viewport flex-grow router-view" @scroll.passive="onViewportScroll">
-			<div
-				class="loading-indicator-container h-8 fixed z-50 pointer-events-none"
-				:style="{
-					top: 'calc(var(--top-bar-height))',
-					left: 'calc(var(--left-bar-width))',
-					width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width))',
-				}"
-			>
-				<LoadingBar position="absolute" />
+			<!-- Ouro: a thin accent line along the bottom edge of the top bar, full width -->
+			<div class="loading-indicator-container fixed inset-x-0 z-50 h-[2px] pointer-events-none">
+				<LoadingBar
+					position="absolute"
+					color="linear-gradient(90deg, var(--ouro-lime, #4dff00), var(--ouro-lime-pale, #d8ffa8))"
+				/>
 			</div>
 			<div
 				v-if="appSettings.featureFlags.page_path"
@@ -2288,8 +2285,9 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 }
 
 .loading-indicator-container {
-	border-top-left-radius: var(--radius-xl);
+	top: var(--top-bar-height);
 	overflow: hidden;
+	filter: drop-shadow(0 0 6px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.6));
 }
 
 .disable-advanced-rendering {
