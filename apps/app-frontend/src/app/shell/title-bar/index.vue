@@ -160,6 +160,8 @@ defineExpose({ minecraftAccounts })
 /* Home: the bar floats over the full-bleed hero. */
 .app-title-bar.overlay {
 	background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent);
+	/* paint the fade over the border too, or its first row repeats as a dark line */
+	background-origin: border-box;
 	backdrop-filter: none;
 	border-bottom-color: transparent;
 }
