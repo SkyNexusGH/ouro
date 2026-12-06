@@ -7,6 +7,8 @@ defineProps<{
 	showIcon?: boolean
 	/** Show the image as-is (banners) instead of a blurred glow. */
 	sharp?: boolean
+	/** Small square icon shown in the corner (when `image` is a banner). */
+	icon?: string | null
 	selected?: boolean
 }>()
 </script>
@@ -17,6 +19,7 @@ defineProps<{
 			<img v-if="image" :src="image" alt="" />
 		</span>
 		<img v-if="image && showIcon" :src="image" alt="" class="icon" />
+		<img v-else-if="icon" :src="icon" alt="" class="icon" />
 		<span class="lab">
 			<span class="name">{{ title }}</span>
 			<small v-if="subtitle">{{ subtitle }}</small>
@@ -73,8 +76,9 @@ defineProps<{
 }
 
 .art.sharp img {
-	filter: brightness(0.9);
-	transform: none;
+	/* banners are busy screenshots: soften them so the label stays readable */
+	filter: blur(1.5px) brightness(0.5) saturate(1.15);
+	transform: scale(1.05);
 }
 
 .art.empty {
@@ -104,8 +108,8 @@ defineProps<{
 	left: 0;
 	right: 0;
 	bottom: 0;
-	padding: 1.4rem 0.8rem 0.6rem;
-	background: linear-gradient(0deg, rgba(0, 0, 0, 0.88), transparent);
+	padding: 2rem 0.8rem 0.6rem;
+	background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 30%, transparent);
 	display: flex;
 	flex-direction: column;
 }

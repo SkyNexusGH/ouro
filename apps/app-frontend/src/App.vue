@@ -255,6 +255,15 @@ const sidebarVisible = computed(() => forceSidebar.value)
 // Pages with a full-width hero: the top bar floats over them.
 const homeRouteActive = computed(() => route.path === '/' || route.path.startsWith('/instance/'))
 const titleBar = ref()
+// The see-through top bar turns solid once the page scrolls under it.
+const viewportScrolled = ref(false)
+function onViewportScroll(event) {
+	viewportScrolled.value = event.target.scrollTop > 24
+}
+watch(
+	() => route.path,
+	() => (viewportScrolled.value = false),
+)
 const hostingRouteActive = computed(() => route.path.startsWith('/hosting'))
 const hostingUpdateRequired = computed(
 	() =>
@@ -2081,7 +2090,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			:can-navigate-forward="canNavigateForward"
 			:show-skins="appSettings.showSkinSelectorInSidebar"
 			:show-screenshots="!!globalSyncedOptionsQuery.data.value?.screenshots"
-			:overlay="homeRouteActive"
+			:overlay="homeRouteActive && !viewportScrolled"
 			@open-settings="settingsActions.openSettings()"
 		/>
 	</div>
@@ -2095,7 +2104,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		}"
 	>
 		<OuroBackdrop />
-		<div class="app-viewport flex-grow router-view">
+		<div class="app-viewport flex-grow router-view" @scroll.passive="onViewportScroll">
 			<div
 				class="loading-indicator-container h-8 fixed z-50 pointer-events-none"
 				:style="{

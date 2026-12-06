@@ -67,11 +67,11 @@ const title = computed(() =>
 
 <template>
 	<section
-		class="@container overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+		class="ouro-managed @container overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
 		:aria-busy="disabled || undefined"
 	>
 		<div
-			class="flex min-h-[94px] flex-wrap items-center justify-between gap-4 bg-surface-3 px-[18px] py-4"
+			class="ouro-managed__head flex min-h-[94px] flex-wrap items-center justify-between gap-4 bg-surface-3 px-[18px] py-4"
 		>
 			<div class="flex min-w-[min(22rem,100%)] flex-[999_1_0%] items-center gap-4 pl-0.5">
 				<AutoLink

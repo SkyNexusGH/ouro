@@ -370,8 +370,17 @@ $spring-strong: cubic-bezier(0.22, 1, 0.36, 1);
 		}
 	}
 
+	// The wrapper around the grid must stretch too, or tall windows cut the content off.
+	> div:has(> .tabbed-modal-grid) {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
 	.tabbed-modal-grid {
 		flex: 1;
+		min-height: 0;
 		height: auto !important;
 		grid-template-columns: 17rem minmax(0, 1fr) !important;
 	}
@@ -438,5 +447,55 @@ $spring-strong: cubic-bezier(0.22, 1, 0.36, 1);
 				transparent 70%
 			),
 			linear-gradient(180deg, #111211, #070807) !important;
+	}
+}
+
+// ---------- modpack ("managed content") card (Bloom) ----------
+.ouro-managed {
+	border-radius: 26px !important;
+	border-color: rgba(255, 255, 255, 0.07) !important;
+	box-shadow: none !important;
+	background:
+		radial-gradient(
+			60% 120% at 0% 0%,
+			rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.08),
+			transparent 60%
+		),
+		linear-gradient(180deg, #0f100f, #090a09) !important;
+
+	.ouro-managed__head {
+		background: transparent !important;
+		padding: 1.1rem 1.4rem !important;
+
+		h2 {
+			font-weight: 800;
+			letter-spacing: -0.02em;
+		}
+
+		button {
+			border-radius: 999px !important;
+		}
+	}
+
+	.ouro-managed__foot {
+		background: rgba(0, 0, 0, 0.35) !important;
+		border-top: 1px solid rgba(255, 255, 255, 0.05);
+		padding: 0.8rem 1.4rem !important;
+		font-size: 0.85rem;
+	}
+}
+
+// ---------- modal headers (Bloom): bold title, no divider ----------
+.modal-body {
+	border-radius: 28px !important;
+
+	> [data-tauri-drag-region] {
+		border-bottom-color: transparent !important;
+		padding-bottom: 0.75rem !important;
+
+		.text-2xl {
+			font-weight: 800;
+			letter-spacing: -0.02em;
+		}
 	}
 }

@@ -1,6 +1,6 @@
 <template>
-	<div class="flex flex-col gap-4" :aria-busy="ctx.navigating.value">
-		<span class="font-semibold text-contrast">
+	<div class="ouro-setup flex flex-col gap-4" :aria-busy="ctx.navigating.value">
+		<span class="ouro-setup-label">
 			{{ formatMessage(messages.knownProjectPrompt) }}
 		</span>
 		<Combobox
@@ -42,46 +42,26 @@
 			</template>
 		</Combobox>
 
-		<div class="flex items-center gap-3">
-			<div class="h-[1px] w-full flex-1 bg-surface-5" />
-			<span class="text-sm text-secondary">{{ formatMessage(commonMessages.orLabel) }}</span>
-			<div class="h-[1px] w-full flex-1 bg-surface-5" />
-		</div>
-
-		<span class="font-semibold text-contrast">
-			{{ setupTypeTitle }}
+		<span class="ouro-setup-label mt-2">
+			{{ ctx.flowType === 'instance' ? 'Or start another way' : setupTypeTitle }}
 		</span>
 
 		<template v-if="ctx.flowType === 'instance'">
-			<div class="flex flex-col gap-3">
-				<BigOptionButton
+			<div class="ouro-setup-grid">
+				<button
+					v-for="option in instanceOptions"
+					:key="option.id"
+					class="ouro-setup-tile"
+					:class="{ primary: option.id === 'custom' }"
 					:disabled="ctx.navigating.value"
-					:icon="BoxesIcon"
-					:title="formatMessage(messages.customSetupTitle)"
-					:description="formatMessage(messages.customSetupDescription)"
-					@click="setSetupType('custom')"
-				/>
-				<BigOptionButton
-					:disabled="ctx.navigating.value"
-					:icon="CompassIcon"
-					:title="formatMessage(messages.modpackBaseTitle)"
-					:description="formatMessage(messages.modpackBaseDescription)"
-					@click="browseModpacks"
-				/>
-				<BigOptionButton
-					:disabled="ctx.navigating.value"
-					:icon="UploadIcon"
-					:title="formatMessage(messages.uploadModpackTitle)"
-					:description="formatMessage(messages.uploadModpackDescription)"
-					@click="triggerFileInput"
-				/>
-				<BigOptionButton
-					:disabled="ctx.navigating.value"
-					:icon="BoxImportIcon"
-					:title="formatMessage(messages.importInstanceTitle)"
-					:description="formatMessage(messages.importInstanceDescription)"
-					@click="ctx.setImportMode()"
-				/>
+					@click="option.action()"
+				>
+					<span class="ouro-setup-hex" aria-hidden="true">
+						<component :is="option.icon" />
+					</span>
+					<span class="ouro-setup-title">{{ option.title }}</span>
+					<span class="ouro-setup-desc">{{ option.description }}</span>
+				</button>
 			</div>
 		</template>
 
@@ -235,6 +215,37 @@ const messages = defineMessages({
 	},
 })
 
+const instanceOptions = computed(() => [
+	{
+		id: 'custom',
+		icon: BoxesIcon,
+		title: formatMessage(messages.customSetupTitle),
+		description: formatMessage(messages.customSetupDescription),
+		action: () => setSetupType('custom'),
+	},
+	{
+		id: 'modpack',
+		icon: CompassIcon,
+		title: formatMessage(messages.modpackBaseTitle),
+		description: formatMessage(messages.modpackBaseDescription),
+		action: () => browseModpacks(),
+	},
+	{
+		id: 'upload',
+		icon: UploadIcon,
+		title: formatMessage(messages.uploadModpackTitle),
+		description: formatMessage(messages.uploadModpackDescription),
+		action: () => void triggerFileInput(),
+	},
+	{
+		id: 'import',
+		icon: BoxImportIcon,
+		title: formatMessage(messages.importInstanceTitle),
+		description: formatMessage(messages.importInstanceDescription),
+		action: () => ctx.setImportMode(),
+	},
+])
+
 const setupTypeTitle = computed(() => {
 	if (ctx.flowType === 'instance') {
 		return formatMessage(messages.instanceTypeTitle)
@@ -372,3 +383,100 @@ watch(
 	},
 )
 </script>
+
+<style scoped>
+.ouro-setup-label {
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--color-text-tertiary, #85858f);
+}
+
+.ouro-setup :deep(.combobox-trigger),
+.ouro-setup :deep(input) {
+	border-radius: 999px;
+}
+
+.ouro-setup-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.ouro-setup-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	min-height: 9.5rem;
+	padding: 1.1rem;
+	border-radius: 22px;
+	border: 1px solid rgba(255, 255, 255, 0.07);
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+	text-align: left;
+	cursor: pointer;
+	transition:
+		border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+		background 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ouro-setup-tile:hover:not(:disabled) {
+	border-color: rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.45);
+	background:
+		radial-gradient(
+			90% 80% at 0% 0%,
+			rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.1),
+			transparent 70%
+		),
+		rgba(255, 255, 255, 0.03);
+}
+
+.ouro-setup-tile:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
+
+.ouro-setup-tile:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.ouro-setup-hex {
+	display: grid;
+	place-items: center;
+	width: 2.6rem;
+	height: 2.9rem;
+	margin-bottom: 0.4rem;
+	clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+	background: rgba(255, 255, 255, 0.08);
+	color: var(--color-contrast);
+}
+
+.ouro-setup-tile.primary .ouro-setup-hex {
+	background: linear-gradient(160deg, var(--ouro-lime, #4dff00), var(--ouro-lime-pale, #d8ffa8));
+	color: #000;
+}
+
+.ouro-setup-hex :deep(svg) {
+	width: 1.2rem;
+	height: 1.2rem;
+}
+
+.ouro-setup-title {
+	font-weight: 700;
+	color: var(--color-contrast);
+}
+
+.ouro-setup-desc {
+	font-size: 0.82rem;
+	line-height: 1.4;
+	color: var(--color-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ouro-setup-tile {
+		transition: none;
+	}
+}
+</style>

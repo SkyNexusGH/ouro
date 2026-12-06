@@ -528,11 +528,11 @@ onBeforeUnmount(() => {
 }
 
 .idle-dot {
-	width: 0.55rem;
-	height: 0.55rem;
+	width: 0.45rem;
+	height: 0.45rem;
 	border-radius: 999px;
-	border: 2px solid currentColor;
-	opacity: 0.8;
+	background: currentColor;
+	opacity: 0.55;
 }
 
 .run-pill.playing {

@@ -96,6 +96,8 @@ h2 {
 	padding: 0.4rem 0.2rem 0.6rem;
 	margin: -0.4rem -0.2rem 0;
 	scrollbar-width: none;
+	/* fade the last tile out instead of chopping it at the edge */
+	mask-image: linear-gradient(90deg, #000 calc(100% - 5rem), transparent);
 }
 
 .row::-webkit-scrollbar {

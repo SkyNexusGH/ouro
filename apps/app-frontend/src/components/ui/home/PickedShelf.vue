@@ -79,6 +79,7 @@ function formatDownloads(n: number) {
 			:image="hit.featured_gallery || hit.icon_url"
 			:sharp="!!hit.featured_gallery"
 			:show-icon="!hit.featured_gallery"
+			:icon="hit.featured_gallery ? hit.icon_url : null"
 			@click="router.push(`/project/${hit.slug ?? hit.project_id}`)"
 		/>
 	</HomeShelf>

@@ -111,7 +111,7 @@ const showAction = computed(
 
 <template>
 	<div
-		class="flex min-h-14 flex-col items-stretch justify-between gap-x-4 gap-y-3 bg-surface-2 px-[18px] py-4 !font-semibold text-secondary @[480px]:flex-row @[480px]:items-center"
+		class="ouro-managed__foot flex min-h-14 flex-col items-stretch justify-between gap-x-4 gap-y-3 bg-surface-2 px-[18px] py-4 !font-semibold text-secondary @[480px]:flex-row @[480px]:items-center"
 	>
 		<div
 			class="flex min-w-0 flex-col gap-2 @[700px]:flex-row @[700px]:flex-wrap @[700px]:items-center"
