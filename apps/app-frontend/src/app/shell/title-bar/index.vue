@@ -16,8 +16,6 @@ const props = defineProps<{
 	canNavigateForward: boolean
 	showSkins?: boolean
 	showScreenshots?: boolean
-	/** Transparent bar that floats over a full-bleed page (Home). */
-	overlay?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -93,7 +91,6 @@ defineExpose({ minecraftAccounts })
 	<div
 		data-tauri-drag-region
 		class="app-title-bar [grid-area:status] [.mac-traffic-lights_&]:pl-20"
-		:class="{ overlay }"
 	>
 		<div data-tauri-drag-region class="side left">
 			<OuroLogo class="ouro-brand shrink-0 pointer-events-none text-[1.7rem]" />
@@ -163,15 +160,6 @@ defineExpose({ minecraftAccounts })
 	transition:
 		background 0.4s var(--ease),
 		border-color 0.4s var(--ease);
-}
-
-/* Home: the bar floats over the full-bleed hero. */
-.app-title-bar.overlay {
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent);
-	/* paint the fade over the border too, or its first row repeats as a dark line */
-	background-origin: border-box;
-	backdrop-filter: none;
-	border-bottom-color: transparent;
 }
 
 .side {
