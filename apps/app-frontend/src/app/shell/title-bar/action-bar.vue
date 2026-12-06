@@ -1,5 +1,5 @@
 <template>
-	<div class="flex gap-2 items-center">
+	<div class="flex min-w-0 gap-2 items-center">
 		<DownloadManager />
 		<div v-if="downloadState.total > 0 || hasActiveLoadingBars" class="relative">
 			<IconButton
@@ -17,120 +17,105 @@
 			<span class="text-sm text-contrast"> {{ formatMessage(messages.offline) }} </span>
 		</div>
 		<AppUpdateButton />
-		<div
-			class="flex border-solid border-surface-5 text-sm font-medium items-center gap-2 py-1.5 px-3 rounded-xl border"
-		>
-			<template v-if="selectedProcess">
-				<OnlineIndicatorIcon />
-				<div class="text-contrast flex items-center gap-2">
-					<router-link
-						v-tooltip="formatMessage(messages.viewInstance)"
-						:to="`/instance/${encodeURIComponent(selectedProcess.instance.id)}`"
-						class="hover:underline"
-					>
-						{{ selectedProcess.instance.name }}
-					</router-link>
-					<FloatingMenu
-						v-if="currentProcesses.length > 1"
-						placement="bottom"
-						@open="showInstances = true"
-						@close="showInstances = false"
-					>
-						<IconButton
-							v-tooltip="
-								showInstances
-									? formatMessage(messages.hideMoreRunningInstances)
-									: formatMessage(messages.showMoreRunningInstances)
-							"
-							class="!size-6"
-							type="quiet"
-							size="xs"
-							:label="
-								showInstances
-									? formatMessage(messages.hideMoreRunningInstances)
-									: formatMessage(messages.showMoreRunningInstances)
-							"
+		<div v-if="selectedProcess" class="run-pill playing">
+			<span class="pulse" aria-hidden="true" />
+			<img v-if="selectedIcon" :src="selectedIcon" alt="" class="run-icon" />
+			<router-link
+				v-tooltip="formatMessage(messages.viewInstance)"
+				:to="`/instance/${encodeURIComponent(selectedProcess.instance.id)}`"
+				class="run-name"
+			>
+				{{ selectedProcess.instance.name }}
+			</router-link>
+			<FloatingMenu
+				v-if="currentProcesses.length > 1"
+				placement="bottom"
+				@open="showInstances = true"
+				@close="showInstances = false"
+			>
+				<button
+					v-tooltip="
+						showInstances
+							? formatMessage(messages.hideMoreRunningInstances)
+							: formatMessage(messages.showMoreRunningInstances)
+					"
+					class="run-more"
+					:aria-label="
+						showInstances
+							? formatMessage(messages.hideMoreRunningInstances)
+							: formatMessage(messages.showMoreRunningInstances)
+					"
+				>
+					+{{ currentProcesses.length - 1 }}
+				</button>
+				<template #popper>
+					<div class="flex w-[20rem] max-h-[24rem] flex-col gap-1 overflow-auto">
+						<div
+							v-for="process in currentProcesses"
+							:key="process.uuid"
+							class="run-row"
+							:class="{ primary: process.uuid === selectedProcess.uuid }"
 						>
-							<DropdownIcon :class="{ 'rotate-180': !!showInstances }" />
-						</IconButton>
-						<template #popper>
-							<div class="flex w-[20rem] max-h-[24rem] flex-col gap-2 overflow-auto">
-								<div
-									v-for="process in currentProcesses"
-									:key="process.uuid"
-									class="flex w-full items-center gap-2 rounded-xl bg-surface-4 p-2 text-sm"
-								>
-									<button
-										v-tooltip.left="
-											process.uuid === selectedProcess.uuid
-												? formatMessage(messages.primaryInstance)
-												: formatMessage(messages.makePrimaryInstance)
-										"
-										class="flex flex-grow items-center gap-2"
-										:class="{
-											'active:scale-95 transition-transform': process.uuid !== selectedProcess.uuid,
-										}"
-										:disabled="process.uuid === selectedProcess.uuid"
-										@click="selectProcess(process)"
-									>
-										<OnlineIndicatorIcon />
-										<span class="mr-auto text-contrast flex items-center gap-2">
-											{{ process.instance.name }}
-											<StarIcon v-if="process.uuid === selectedProcess.uuid" class="text-orange" />
-										</span>
-									</button>
-									<button
-										v-tooltip="formatMessage(messages.stopInstance)"
-										class="active:scale-95 flex"
-										@click.stop="stop(process)"
-									>
-										<StopCircleIcon class="text-red size-5" />
-									</button>
-									<button
-										v-tooltip="formatMessage(messages.viewLogs)"
-										class="active:scale-95 flex"
-										@click.stop="goToTerminal(process.instance.id)"
-									>
-										<TerminalSquareIcon class="text-secondary size-5" />
-									</button>
-								</div>
-							</div>
-						</template>
-					</FloatingMenu>
-				</div>
-				<button
-					v-tooltip="formatMessage(messages.stopInstance)"
-					class="active:scale-95 flex"
-					@click="stop(selectedProcess)"
-				>
-					<StopCircleIcon class="text-red size-5" />
-				</button>
-				<button
-					v-tooltip="formatMessage(messages.viewLogs)"
-					class="active:scale-95 flex"
-					@click="goToTerminal()"
-				>
-					<TerminalSquareIcon class="text-secondary size-5" />
-				</button>
-			</template>
-			<template v-else>
-				<span class="size-2 rounded-full bg-secondary" />
-				<span class="text-secondary"> {{ formatMessage(messages.noInstancesRunning) }} </span>
-			</template>
+							<button
+								v-tooltip.left="
+									process.uuid === selectedProcess.uuid
+										? formatMessage(messages.primaryInstance)
+										: formatMessage(messages.makePrimaryInstance)
+								"
+								class="flex min-w-0 flex-grow items-center gap-2"
+								:disabled="process.uuid === selectedProcess.uuid"
+								@click="selectProcess(process)"
+							>
+								<span class="pulse" aria-hidden="true" />
+								<span class="mr-auto truncate text-contrast">{{ process.instance.name }}</span>
+							</button>
+							<button
+								v-tooltip="formatMessage(messages.viewLogs)"
+								class="run-btn"
+								:aria-label="formatMessage(messages.viewLogs)"
+								@click.stop="goToTerminal(process.instance.id)"
+							>
+								<TerminalSquareIcon />
+							</button>
+							<button
+								v-tooltip="formatMessage(messages.stopInstance)"
+								class="run-btn stop"
+								:aria-label="formatMessage(messages.stopInstance)"
+								@click.stop="stop(process)"
+							>
+								<StopCircleIcon />
+							</button>
+						</div>
+					</div>
+				</template>
+			</FloatingMenu>
+			<span class="run-sep" aria-hidden="true" />
+			<button
+				v-tooltip="formatMessage(messages.viewLogs)"
+				class="run-btn"
+				:aria-label="formatMessage(messages.viewLogs)"
+				@click="goToTerminal()"
+			>
+				<TerminalSquareIcon />
+			</button>
+			<button
+				v-tooltip="formatMessage(messages.stopInstance)"
+				class="run-btn stop"
+				:aria-label="formatMessage(messages.stopInstance)"
+				@click="stop(selectedProcess)"
+			>
+				<StopCircleIcon />
+			</button>
+		</div>
+		<div v-else v-tooltip="formatMessage(messages.noInstancesRunning)" class="run-pill idle">
+			<span class="idle-dot" aria-hidden="true" />
+			Ready to play
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import {
-	DownloadIcon,
-	DropdownIcon,
-	OnlineIndicatorIcon,
-	StarIcon,
-	StopCircleIcon,
-	TerminalSquareIcon,
-	UnplugIcon,
-} from '@modrinth/assets'
+import { DownloadIcon, StopCircleIcon, TerminalSquareIcon, UnplugIcon } from '@modrinth/assets'
 import {
 	defineMessages,
 	FloatingMenu,
@@ -148,7 +133,7 @@ import { useRouter } from 'vue-router'
 import AppUpdateButton from '@/components/ui/app-update-button/index.vue'
 import DownloadManager from '@/components/ui/download-manager/index.vue'
 import { useAppEvent } from '@/composables/use-app-event'
-import { get_many as getInstances } from '@/helpers/instance'
+import { get_many as getInstances, getInstanceIconUrl } from '@/helpers/instance'
 import { get_all as getRunningProcesses, kill as killProcess } from '@/helpers/process'
 import type { LoadingBar } from '@/helpers/state'
 import { progress_bars_list } from '@/helpers/state'
@@ -248,6 +233,9 @@ function toggleDownloadNotifications(): void {
 
 const currentProcesses = ref<RunningProcess[]>([])
 const selectedProcess = ref<RunningProcess | undefined>()
+const selectedIcon = computed(() =>
+	selectedProcess.value ? getInstanceIconUrl(selectedProcess.value.instance.icon_path) : null,
+)
 
 const refresh = async () => {
 	const processes = ((await getRunningProcesses().catch((error) => {
@@ -512,3 +500,169 @@ onBeforeUnmount(() => {
 	window.removeEventListener('online', handleOnline)
 })
 </script>
+
+<style scoped>
+.run-pill {
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	height: 2.25rem;
+	min-width: 0;
+	max-width: 15rem;
+	padding: 0 0.35rem 0 0.8rem;
+	border-radius: 999px;
+	font-size: 0.82rem;
+	font-weight: 700;
+	white-space: nowrap;
+	transition:
+		background 0.3s var(--ease),
+		border-color 0.3s var(--ease);
+}
+
+.run-pill.idle {
+	padding: 0 0.9rem;
+	color: var(--color-text-tertiary, #85858f);
+	background: rgba(20, 20, 22, 0.6);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.idle-dot {
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 999px;
+	border: 2px solid currentColor;
+	opacity: 0.8;
+}
+
+.run-pill.playing {
+	color: var(--color-contrast);
+	background: rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.1);
+	border: 1px solid rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.35);
+	box-shadow: 0 0 18px -6px rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.6);
+}
+
+.pulse {
+	position: relative;
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: var(--color-brand);
+}
+
+.pulse::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--color-brand);
+	animation: run-pulse 1.8s var(--ease) infinite;
+}
+
+@keyframes run-pulse {
+	from {
+		opacity: 0.7;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(2.6);
+	}
+}
+
+.run-icon {
+	flex: none;
+	width: 1.35rem;
+	height: 1.35rem;
+	border-radius: 0.4rem;
+	object-fit: cover;
+	image-rendering: pixelated;
+}
+
+.run-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--color-contrast);
+}
+
+.run-name:hover {
+	text-decoration: underline;
+}
+
+.run-more {
+	flex: none;
+	height: 1.4rem;
+	padding: 0 0.45rem;
+	border: none;
+	border-radius: 999px;
+	font-size: 0.72rem;
+	font-weight: 800;
+	color: #000;
+	background: var(--color-brand);
+	cursor: pointer;
+}
+
+.run-sep {
+	width: 1px;
+	height: 1.1rem;
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.run-btn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 1.7rem;
+	height: 1.7rem;
+	border: none;
+	border-radius: 999px;
+	color: var(--color-secondary);
+	background: transparent;
+	cursor: pointer;
+	transition:
+		background 0.2s var(--ease),
+		color 0.2s var(--ease);
+}
+
+.run-btn svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+.run-btn:hover {
+	background: rgba(255, 255, 255, 0.1);
+	color: var(--color-contrast);
+}
+
+.run-btn.stop:hover {
+	background: var(--color-red, #ff496e);
+	color: #fff;
+}
+
+.run-row {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.5rem 0.4rem 0.5rem 0.7rem;
+	border-radius: 0.8rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.run-row.primary {
+	background: rgba(var(--ouro-accent-rgb, 77, 255, 0), 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pulse::after {
+		animation: none;
+	}
+	.run-pill,
+	.run-btn {
+		transition: none;
+	}
+}
+</style>
